@@ -1,14 +1,14 @@
 # exocortex-ai
 
-My Claude Code setup for agentic development: planning, coding, review, and the utilities around them (docs, diagrams, prompts, commits, handoffs between sessions). The repo is a Claude Code plugin marketplace named `exo`. Each plugin is a group of skills, agents and hooks with one on/off switch, so a machine or repo turns on only the groups it needs.
+A Claude Code setup for agentic development: planning, coding, review, and the utilities around them (docs, diagrams, prompts, commits, handoffs between sessions). The repo is a Claude Code plugin marketplace named `exo`. Each plugin is a group of skills, agents and hooks with one on/off switch, so a machine or repo turns on only the groups it needs.
 
 ## Plugins
 
 | plugin | what it is |
 |---|---|
-| `core` | how I work in any repo: the setup guide, saving prompts, commits |
-| `p` | prompts I reuse often, run as `/p:<name>` |
-| `t` | the ticket flow I use at work |
+| `core` | working habits for any repo: the setup guide, saving prompts, commits |
+| `p` | prompts reused often, run as `/p:<name>` |
+| `t` | a ticket flow for work repos |
 
 ## Install
 
@@ -23,6 +23,6 @@ claude plugin install <plugin>@exo
 
 | file | what it covers |
 |---|---|
-| [docs/setup.md](docs/setup.md) | new machine, new repo, the commands I use |
+| [docs/setup.md](docs/setup.md) | new machine, new repo, plugin commands |
 | [docs/rules.md](docs/rules.md) | the core test, where things go, tidy rules |
 | [docs/sources.md](docs/sources.md) | every external thing the setup uses, and why |

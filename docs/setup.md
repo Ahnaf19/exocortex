@@ -14,13 +14,13 @@ session   claude --plugin-dir lab/x                          one session, an exp
 
 Each machine registers `exo` once before installing.
 
-- A machine where I edit the setup: clone the repo, then `claude plugin marketplace add <path to the clone>`. Sessions read the clone directly, so an edit is live after `/reload-plugins`, and `git pull` brings in changes pushed from another machine. A half-finished edit is live too, so risky changes go on a branch.
-- A machine where I only use it, or a teammate's: `claude plugin marketplace add Ahnaf19/exocortex-ai`, then turn on auto-update for `exo` under `/plugin` → Marketplaces.
-- If I move the clone: `claude plugin marketplace remove exo`, which also uninstalls its plugins, then add the new path and install again.
+- A machine where the user edits the setup: clone the repo, then `claude plugin marketplace add <path to the clone>`. Sessions read the clone directly, so an edit is live after `/reload-plugins`, and `git pull` brings in changes pushed from another machine. A half-finished edit is live too, so risky changes go on a branch.
+- A machine that only uses it, or a teammate's: `claude plugin marketplace add Ahnaf19/exocortex-ai`, then turn on auto-update for `exo` under `/plugin` → Marketplaces.
+- If the clone moves: `claude plugin marketplace remove exo`, which also uninstalls its plugins, then add the new path and install again.
 
 ## Checklists
 
-Each line says whether it's done once per machine or once per repo, because that decides what I redo on a new machine.
+Each line says whether it's done once per machine or once per repo, because that decides what gets redone on a new machine.
 
 ```
 new machine (once per machine)
@@ -34,7 +34,7 @@ new machine (once per machine)
      /plugin → Marketplaces → mattpocock → auto-update on
   6  check: claude plugin list, then /context in a new session
 
-new repo (first time I work in it)
+new repo (first time working in it)
   work repo                claude plugin install t@exo --scope local                         on each machine
   want Matt's flow         /mattpocock-skills:setup-matt-pocock-skills                       once per repo; its output is committed
   Matt gets in the way     claude plugin disable mattpocock-skills@mattpocock --scope local  on each machine

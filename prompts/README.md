@@ -2,7 +2,7 @@
 
 This file owns the prompt lifecycle. `/core:save-prompt` does the moves and follows the rules written here.
 
-`prompts/` holds prompts I find online and might use later. Claude never loads it on its own. It's sorted by the job a prompt does, not by where I found it.
+`prompts/` holds prompts found online that might be useful later. Claude never loads it on its own. It's sorted by the job a prompt does, not by where it was found.
 
 ```
 prompts/
@@ -24,7 +24,7 @@ found online ──► inbox.md ──► tried, worth keeping ──► prompts
 
 ## Inbox
 
-Each find is one block in `inbox.md`, newest at the bottom. The heading names the prompt, so I can refer to it later.
+Each find is one block in `inbox.md`, newest at the bottom. The heading names the prompt, so it can be referred to later.
 
 ```
 ## <short name>
@@ -48,11 +48,11 @@ status: kept          # kept | promoted
 ```
 
 - One file per prompt. When a new prompt does the same job as a kept one, merge the better lines into the existing file and add the second link under `source`.
-- Prompts I use now and then, I copy-paste from the file.
+- Prompts used now and then get copy-pasted from the file.
 
 ## Promoted prompts
 
-A prompt I've copied three times becomes a skill in plugin `p`, run as `/p:<name>`. It sets `disable-model-invocation: true` and puts `$ARGUMENTS` where my input goes. Its file in `prompts/` then gets `status: promoted` and `skill: p:<name>`.
+A prompt copied three times becomes a skill in plugin `p`, run as `/p:<name>`. It sets `disable-model-invocation: true` and puts `$ARGUMENTS` where the user's input goes. Its file in `prompts/` then gets `status: promoted` and `skill: p:<name>`.
 
 ```
 ---

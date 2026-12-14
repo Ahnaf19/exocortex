@@ -1,6 +1,6 @@
 {
   "name": "p",
-  "description": "Prompts I reuse often, run as /p:<name>.",
+  "description": "Prompts reused often, run as /p:<name>.",
   "author": {
     "name": "Ahnaf Tanjid"
   }

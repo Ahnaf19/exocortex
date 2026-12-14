@@ -1,6 +1,6 @@
 {
   "name": "t",
-  "description": "The ticket flow I use at work, from ticket to PR.",
+  "description": "A ticket flow for work repos, from ticket to PR.",
   "author": {
     "name": "Ahnaf Tanjid"
   }
