@@ -22,6 +22,18 @@ found online ──► inbox.md ──► tried, worth keeping ──► prompts
                     └── not tried within a month ──► delete
 ```
 
+## Inbox
+
+Each find is one block in `inbox.md`, newest at the bottom. The heading names the prompt, so I can refer to it later.
+
+```
+## <short name>
+found: 2026-12-14
+source: https://...
+
+<the prompt>
+```
+
 ## Kept prompts
 
 Each kept prompt is one file:
