@@ -40,7 +40,7 @@ status: kept          # kept | promoted
 
 ## Promoted prompts
 
-A prompt I've copied three times becomes a skill in plugin `p`, run as `/p:<name>`. It sets `disable-model-invocation: true` and puts `$ARGUMENTS` where my input goes. Its file in `prompts/` then gets `status: promoted` and the skill name.
+A prompt I've copied three times becomes a skill in plugin `p`, run as `/p:<name>`. It sets `disable-model-invocation: true` and puts `$ARGUMENTS` where my input goes. Its file in `prompts/` then gets `status: promoted` and `skill: p:<name>`.
 
 ```
 ---
