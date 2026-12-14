@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "exo",
+  "description": "My Claude Code setup for planning, coding, review and the utilities around them.",
+  "owner": {
+    "name": "Ahnaf Tanjid",
+    "url": "https://github.com/Ahnaf19"
+  },
+  "plugins": [
+    { "name": "core", "source": "./plugins/core" },
+    { "name": "p", "source": "./plugins/p" },
+    { "name": "t", "source": "./plugins/t" }
+  ]
+}

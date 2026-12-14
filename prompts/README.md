@@ -1,0 +1,55 @@
+# Prompts
+
+This file owns the prompt lifecycle. `/core:save-prompt` does the moves and follows the rules written here.
+
+`prompts/` holds prompts I find online and might use later. Claude never loads it on its own. It's sorted by the job a prompt does, not by where I found it.
+
+```
+prompts/
+├── README.md                     this file
+├── inbox.md                      new finds, one block each + source link
+├── planning/
+├── review/
+├── writing/
+└── debugging/
+```
+
+## Lifecycle
+
+```
+found online ──► inbox.md ──► tried, worth keeping ──► prompts/<job>/<name>.md ──► 3rd copy-paste ──► plugins/p/skills/<name>
+                    │
+                    └── not tried within a month ──► delete
+```
+
+## Kept prompts
+
+Each kept prompt is one file:
+
+```
+---
+source: https://...
+found: 2026-12-11
+status: kept          # kept | promoted
+---
+<the prompt>
+```
+
+- One file per prompt. When a new prompt does the same job as a kept one, merge the better lines into the existing file and add the second link under `source`.
+- Prompts I use now and then, I copy-paste from the file.
+
+## Promoted prompts
+
+A prompt I've copied three times becomes a skill in plugin `p`, run as `/p:<name>`. It sets `disable-model-invocation: true` and puts `$ARGUMENTS` where my input goes. Its file in `prompts/` then gets `status: promoted` and the skill name.
+
+```
+---
+name: stress-test
+description: "Find holes in a plan before building it"
+argument-hint: "<plan file or summary>"
+disable-model-invocation: true
+---
+<the prompt text>
+
+Plan to stress-test: $ARGUMENTS
+```
