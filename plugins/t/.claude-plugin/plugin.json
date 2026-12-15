@@ -1,7 +1,11 @@
 {
   "name": "t",
-  "description": "A ticket flow for work repos, from ticket to PR.",
-  "author": {
-    "name": "Ahnaf Tanjid"
-  }
+  "displayName": "t: the ticket flow",
+  "version": "0.2.0",
+  "description": "GitHub issue → triage → reviewed plan → build → validate → PR → close. Files carry the state between sessions; every GitHub write waits for the user's yes.",
+  "author": { "name": "Ahnaf Tanjid" },
+  "license": "MIT",
+  "keywords": ["github", "issues", "pull-requests", "planning", "workflow", "tickets"],
+  "engines": { "claude-code": ">=2.1.337" },
+  "network": { "hosts": ["github.com", "api.github.com"] }
 }
