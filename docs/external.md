@@ -36,6 +36,7 @@ many skills need changes                  fork, edit, point the exo catalog at t
 ## Matt Pocock's plugin
 
 - One plugin, `mattpocock-skills`, with 27 skills. It's installed from his own marketplace, `mattpocock`, at user scope. Not from the official marketplace, which pins an older commit, and never from both.
-- In a project repo that uses his flow, his setup runs once (see `docs/project-repos.md`). Where his skills get in the way, such as next to t, the plugin gets switched off at local scope.
+- In a project repo that uses his flow, his setup runs once (see `docs/project-repos.md`).
+- In a work repo, t owns tickets and their PRs. His pr, to-spec, to-tickets and triage also write to GitHub, so they stay unused there. The names don't clash, because t's are namespaced as `t:`. His pr starts on its own whenever Claude writes a PR body; if it competes with `/t:pr`, his plugin gets switched off at local scope in that repo (`docs/setup.md`).
 - The setup refers to his `writing-for-agents`: exo-guide uses it whenever a skill gets written, and so does `/core:save-prompt promote`. There's no copy of it in core.
 - This repo itself doesn't use his flow, and the root CLAUDE.md says so.

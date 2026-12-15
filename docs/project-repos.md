@@ -45,6 +45,20 @@ uninvited skills               which auto skills started unasked
 /context, /skill-doctor        what his plugin costs, and which skills went unused
 ```
 
+## What t writes
+
+In a work repo with t installed (`docs/setup.md`). The full tree is in `plugins/t/README.md` › Files.
+
+```
+in the repo                git
+.claude/ticket-flow.md     the profile, drafted by the first /t:init; committed or not, decided per repo
+tickets/                   ignored through .git/info/exclude, the default;
+                           with track: yes in the profile, committed, with /tickets/**/runs/ in .gitignore
+
+on GitHub, each only after the user says yes
+issue comments, sub-issues, pushed branches, PRs
+```
+
 ## exo's additions
 
 Planned. The hooks that maintain them get built later.
@@ -53,7 +67,6 @@ Planned. The hooks that maintain them get built later.
 docs/
 ├── NOW.md        what's in flight; loaded at session start by a hook
 ├── INDEX.md      one line per generated doc; appended by a hook
-├── <t files>     wherever the t flow keeps them
 ├── runbooks/
 └── diagrams/
 ```
@@ -61,4 +74,4 @@ docs/
 - The issue number ties a branch, its files and its PR together (`Closes #N`).
 - Every doc exo's skills generate starts with frontmatter: `issue`, `session`, `status`, `date`.
 - Two hooks go in `plugins/t/hooks/hooks.json`: a PostToolUse hook on Write and Edit that appends `date | session_id | issue | path` to `docs/INDEX.md`, and a SessionStart hook that adds `docs/NOW.md` as context.
-- The layout adapts to where the t flow and Matt's skills already write, not the other way round. How t and his skills split the work gets decided after the t inventory.
+- The layout adapts to where t and Matt's skills already write, not the other way round. t keeps its files in `tickets/`, outside `docs/`. How t and his skills split the work is in `docs/external.md`.

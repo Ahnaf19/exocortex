@@ -37,6 +37,7 @@ new machine (once per machine)
 
 new repo (first time working in it)
   work repo                claude plugin install t@exo --scope local                         on each machine
+                           t needs Claude Code 2.1.337+, bash, git, python3 and gh signed in
   want Matt's flow         /mattpocock-skills:setup-matt-pocock-skills                       once per repo; its output is committed
   Matt gets in the way     claude plugin disable mattpocock-skills@mattpocock --scope local  on each machine
 ```

@@ -8,7 +8,7 @@ A Claude Code setup for agentic development: planning, coding, review, and the u
 |---|---|
 | `core` | working habits for any repo: the setup guide, saving prompts, commits |
 | `p` | prompts reused often, run as `/p:<name>` |
-| `t` | a ticket flow for work repos |
+| `t` | a ticket flow for work repos: GitHub issue to merged PRs, with a reviewed plan ([plugins/t](plugins/t/README.md)) |
 
 ## Install
 
