@@ -1,7 +1,9 @@
 {
   "name": "p",
+  "version": "0.1.0",
   "description": "Prompts reused often, run as /p:<name>.",
   "author": {
     "name": "Ahnaf Tanjid"
-  }
+  },
+  "license": "MIT"
 }

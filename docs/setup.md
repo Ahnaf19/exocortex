@@ -14,8 +14,8 @@ session   claude --plugin-dir lab/x                          one session, an exp
 
 Each machine registers `exo` once before installing.
 
-- A machine where the user edits the setup: clone the repo, then `claude plugin marketplace add <path to the clone>`. Sessions read the clone directly, so an edit is live after `/reload-plugins`, and `git pull` brings in changes pushed from another machine. A half-finished edit is live too, so risky changes go on a branch.
-- A machine that only uses it, or a teammate's: `claude plugin marketplace add Ahnaf19/exocortex-ai`, then turn on auto-update for `exo` under `/plugin` → Marketplaces.
+- A machine where the user edits the setup: clone the repo, then `claude plugin marketplace add <path to the clone>`. Sessions read the clone directly, so an edit is live after `/reload-plugins` whatever the plugin's version says, and `git pull` brings in changes pushed from another machine. A half-finished edit is live too, so risky changes go on a branch.
+- A machine that only uses it, or a teammate's: `claude plugin marketplace add Ahnaf19/exocortex-ai`, then turn on auto-update for `exo` under `/plugin` → Marketplaces. A plugin's changes reach this machine only when its version goes up (a release, `docs/rules.md`).
 - If the clone moves: `claude plugin marketplace remove exo`, which also uninstalls its plugins, then add the new path and install again.
 
 ## Checklists
@@ -26,6 +26,7 @@ Each line says whether it's done once per machine or once per repo, because that
 new machine (once per machine)
   1  claude installed and signed in; gh auth login, then gh auth setup-git (or an SSH key)
   2  clone exocortex-ai to a folder that won't move
+     copy dev/ from the old machine into the clone (git ignores it; see docs/rules.md)
   3  claude plugin marketplace add <path to the clone>
   4  claude plugin install core@exo --scope user
      claude plugin install p@exo --scope user
@@ -40,7 +41,7 @@ new repo (first time working in it)
   Matt gets in the way     claude plugin disable mattpocock-skills@mattpocock --scope local  on each machine
 ```
 
-What doesn't travel with a clone: `~/.claude/settings.json`, local-scope installs and disables, Claude's auto memory per project, and `~/.claude/CLAUDE.md`.
+What doesn't travel with a clone: `dev/`, `~/.claude/settings.json`, local-scope installs and disables, Claude's auto memory per project, and `~/.claude/CLAUDE.md`.
 
 ## Commands
 

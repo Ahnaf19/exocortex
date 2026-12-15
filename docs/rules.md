@@ -28,6 +28,8 @@ prompt found online                   prompts/inbox.md, via /core:save-prompt
 prompt reused often                   plugins/p, via /core:save-prompt promote
 external plugin used as is            install it from its own marketplace (docs/external.md)
 external skill that needs changes     copy it into a plugin under a new name
+plugin's tests or dev log             dev/<plugin>/, untracked (see the tidy rules)
+release notes                         the plugin's release tag (see the tidy rules)
 rule about this setup                 docs/rules.md
 instruction for every session         user/instructions.md (later)
 ```
@@ -37,14 +39,16 @@ A new plugin is only for a group that needs its own switch, meaning it should be
 ## Tidy rules
 
 - Everything in `plugins/` is listed in `marketplace.json`. Nothing in `lab/` is.
-- Only things Claude loads live in `plugins/`. Prompts, bench prompts and lab experiments stay outside.
+- A plugin folder holds only what ships: what Claude loads or runs, plus the README and the docs and examples it links. Prompts, bench prompts, lab experiments and dev material stay outside.
+- Dev material (a plugin's tests and dev log) lives in `dev/<plugin>/`, which git ignores. `docs/setup.md` says how it reaches a new machine.
 - Each skill lives in exactly one plugin. A skill that both core and a job plugin need stays in core, and the job plugin uses it without copying it.
 - A skill that another skill calls can't be manual, because no skill can start a manual one.
 - Skills reached only by slash command get `disable-model-invocation: true`.
 - `lab/` and `bench/` are for experiments to compare first. Anything settled goes straight into `plugins/`, or gets installed directly.
 - A hook lives inside the plugin it serves.
 - `~/.claude/settings.json` is not in the repo, because Claude Code rewrites it.
-- No `version` field in exo's plugins, so machines that added exo from GitHub track commits.
+- Every plugin carries `version` in plugin.json. A release bumps it, commits, then runs `claude plugin tag plugins/<name> -m "<notes>"`. The tag's message holds the release notes, so no plugin ships a CHANGELOG. Machines that added exo from GitHub get a plugin's changes only when its version goes up.
+- One MIT `LICENSE` at the repo root covers the repo, and each plugin.json says `"license": "MIT"`. Prompt text keeps its source's terms (`prompts/README.md`).
 - No "claude" in plugin names.
 - No hard-coded paths to this repo anywhere.
 - The repo is public, so nothing private or secret goes in it. Private prompts and resources live outside the repo.

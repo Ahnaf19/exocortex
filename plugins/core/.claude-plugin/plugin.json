@@ -1,7 +1,9 @@
 {
   "name": "core",
+  "version": "0.1.0",
   "description": "Working habits for any repo: the setup guide, saving prompts, commits.",
   "author": {
     "name": "Ahnaf Tanjid"
-  }
+  },
+  "license": "MIT"
 }

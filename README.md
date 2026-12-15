@@ -26,3 +26,7 @@ claude plugin install <plugin>@exo
 | [docs/setup.md](docs/setup.md) | new machine, new repo, plugin commands |
 | [docs/rules.md](docs/rules.md) | the core test, where things go, tidy rules |
 | [docs/sources.md](docs/sources.md) | every external thing the setup uses, and why |
+
+## License
+
+[MIT](LICENSE). Prompt text keeps its source's terms ([prompts/README.md](prompts/README.md)).

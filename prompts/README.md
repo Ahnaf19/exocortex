@@ -4,6 +4,8 @@ This file owns the prompt lifecycle. `/core:save-prompt` does the moves and foll
 
 `prompts/` holds prompts found online that might be useful later. Claude never loads it on its own. It's sorted by the job a prompt does, not by where it was found.
 
+Prompt text here, and in skills promoted to `plugins/p`, stays under the terms of the source each file links. The repo's MIT `LICENSE` covers the rest.
+
 ```
 prompts/
 ├── README.md                     this file

@@ -34,6 +34,7 @@ Always read `docs/rules.md` first. Then read what the request touches:
 | files that skills write in a project repo | `docs/project-repos.md` |
 | prompts | `prompts/README.md` |
 | a skill | its `SKILL.md` |
+| changing a plugin that has a `dev/<plugin>/` folder | its `log.md` first: decisions, invariants, how to maintain it |
 | what the setup contains | `.claude-plugin/marketplace.json`, `plugins/*/`, `docs/sources.md` |
 
 Read the contents fresh each run. This guide keeps no list of skills or plugins.
@@ -44,7 +45,7 @@ Read the contents fresh each run. This guide keeps no list of skills or plugins.
 edit → user runs /reload-plugins → try it → claude plugin validate . → commit → push only when the user asks
 ```
 
-Slash commands are the user's to run, so ask for `/reload-plugins`. A change is done when the try-out works, validate passes, and one commit holds the edit together with its doc update.
+Slash commands are the user's to run, so ask for `/reload-plugins`. When `dev/<plugin>/tests/run.sh` exists, run it after the edit. A change is done when the try-out works, the tests and validate pass, and one commit holds the edit together with its doc update. To reach machines that added exo from GitHub, the change also needs a release (`docs/rules.md`).
 
 ## A new skill
 
