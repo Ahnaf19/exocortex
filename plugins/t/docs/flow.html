@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ticket flow v0.2</title>
+<meta name="claude:search" content="An interactive map of t, an eight-command Claude Code ticket workflow that takes a GitHub issue to a merged pull request. Pick a lane (lite, full or epic) and step through it, or click any stage to see what it reads, writes, gates on and prints as Next. Also shows the issue-thread comments, the revise command for changes of direction, the check and the three modes for posting, the PR and comment templates, how Next follows what happened (signals from GitHub, git and the ticket's files), the ticket folder, where the person decides, and who the workflow suits. A flowchart and reference sheet in a cobalt engineering-datasheet style.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0e16,#e6eaf6);--mute:light-dark(#566078,#9aa4c0);--zone:light-dark(#eef2ff,#111833);--line:light-dark(#c3cce6,#2a3456);--co:light-dark(#1240e0,#7590ff);--cof:light-dark(#1240e0,#2f50e8);--red:light-dark(#cf2338,#ff6b80);--strip:light-dark(#1240e0,#13299a);--g:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--b:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--m:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--b);overflow-x:clip}
+.band{padding-block:clamp(26px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.w{max-width:1240px;margin-inline:auto}
+.z{background:var(--zone)}
+header{background:var(--strip);color:#fff}
+h1{font:700 clamp(34px,5vw,50px)/1.05 var(--g);margin:0 0 12px}
+header p{margin:0;max-width:66ch;font-size:17px;color:#e3e9ff}
+header nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px}
+header nav a{color:#fff;font-weight:500;text-underline-offset:3px;text-decoration-color:#ffffff80}
+h2{font:600 clamp(25px,3vw,32px)/1.1 var(--g);margin:0 0 8px}
+.lede{color:var(--mute);margin:0 0 20px;max-width:72ch}
+code{font:.9em var(--m);background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.z code{background:var(--bg)}
+button{font:inherit;color:inherit}
+button:focus-visible,.n:focus-visible,a:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:12px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-weight:600;font-size:14px;color:var(--mute);margin-right:2px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;cursor:pointer;min-height:44px;padding:0 16px;font-weight:600}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;padding:0 12px;font:14px var(--m);cursor:pointer}
+.chip:hover{border-color:var(--co)}
+.walk{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center;background:var(--zone);border-radius:10px;padding:8px;margin-bottom:16px}
+.walk p{margin:0;font-size:16px}
+.walk .k{font-weight:600;color:var(--co);margin-right:6px;white-space:nowrap}
+.nav{width:44px;height:44px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);font-size:22px;line-height:1;cursor:pointer}
+.nav:disabled{opacity:.3;cursor:default}
+.main{display:grid;gap:20px}
+@media(min-width:1180px){.main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}.panel{position:sticky;top:16px}}
+figure{margin:0}
+.map{background:var(--zone);border-radius:12px;padding:10px;overflow-x:auto}
+.map svg{display:block;width:100%;height:auto;min-width:600px}
+figcaption{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute);margin-top:10px;align-items:center}
+figcaption span{display:inline-flex;gap:6px;align-items:center}
+.n{cursor:pointer}
+.n rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.n text{text-anchor:middle;fill:var(--ink)}
+.n .t{font:600 15px var(--g)}
+.n .c{font:600 14px var(--m)}
+.n .s{font:400 11.5px var(--b);fill:var(--mute)}
+.n:hover rect{stroke:var(--co)}
+.n.on rect{stroke:var(--co);stroke-width:2.25}
+.n.sel rect{fill:var(--cof);stroke:var(--cof)}
+.n.sel text{fill:#fff}
+.n .you rect{fill:var(--ink);stroke:none}
+.n .you text{fill:var(--bg);font:600 11px var(--b)}
+.n .th rect{fill:var(--bg);stroke:var(--co);stroke-width:1.5}
+.n .th text{fill:var(--co);font:600 11px var(--b)}
+.pb rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.pb text{text-anchor:middle;fill:var(--ink)}
+.pb .t{font:600 15px var(--g)}
+.pb .s{font:400 12px var(--b);fill:var(--mute)}
+.pb .m{font:500 11.5px var(--m);fill:var(--mute)}
+.pb.x rect{stroke:var(--red);stroke-dasharray:5 4}
+.pb.x .t{fill:var(--red)}
+.pb .you rect{fill:var(--ink);stroke:none}
+.pb .you text{fill:var(--bg);font:600 11px var(--b)}
+.pipe{min-width:720px}
+.tl{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;counter-reset:t}
+.tl li{background:var(--bg);border-radius:10px;padding:14px 16px;border-top:5px solid var(--co);font-size:15px}
+.tl li.rep{border-top-style:dashed}
+.tl .who{display:block;font:500 13px/1.45 var(--m);color:var(--co);margin-bottom:6px}
+.tl b{display:block;font:600 21px var(--g);margin-bottom:4px}
+.tl b::before{counter-increment:t;content:counter(t) "  ";color:var(--mute);font-weight:500}
+.tag{display:inline-block;font:600 12px var(--b);border:1.5px solid var(--co);color:var(--co);border-radius:9px;padding:0 7px;margin-left:6px;vertical-align:3px}
+.aside{margin:0 0 6px;font-size:15px;color:var(--mute)}
+h3.h{font:600 21px var(--g);margin:30px 0 12px}
+.sks{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.sk{background:var(--bg);border-radius:12px;padding:18px 20px}
+.sk h3{font:600 21px var(--g);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.sk h3 code{font-size:13px;font-weight:400}
+.sk ul{list-style:none;margin:0;padding:0}
+.sk li{border-bottom:1px solid var(--line);padding:7px 0}
+.sk li:last-child{border-bottom:0}
+.sk li i{display:block;font:600 13.5px/1.4 var(--m);font-style:normal;overflow-wrap:anywhere}
+.sk li span{display:block;font-size:14px;color:var(--mute)}
+.sk li.al{border-left:4px solid var(--co);padding-left:10px}
+.sk li.al.nt{border-left-color:var(--mute)}
+.sk p{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.who{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.who section{background:var(--zone);border-radius:12px;padding:18px 20px}
+.who h3{font:600 21px var(--g);margin:0 0 4px}
+.who .ax{font:500 13px var(--m);color:var(--co);margin:0 0 10px}
+.who ul{margin:0;padding-left:18px}.who li{margin-bottom:8px;font-size:15px}
+.who p{margin:0 0 10px;font-size:15px}
+.who .cmds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.who code{background:var(--bg)}
+.route td:first-child{font:500 15px var(--b);white-space:normal}
+.route th:nth-child(1){width:46%}.route th:nth-child(2){width:27%}
+.route td:last-child code{white-space:nowrap}
+.e{fill:none;stroke:var(--mute);stroke-width:1.6;marker-end:url(#am)}
+.e.f{stroke-dasharray:6 5}
+.e.on{stroke:var(--co);stroke-width:2.4;marker-end:url(#ac)}
+.e.x,.e.x.on{stroke:var(--red);marker-end:url(#ar)}
+.lb{font:500 11.5px var(--b);fill:var(--mute)}
+.lb.on{fill:var(--ink)}
+.lb.x{fill:var(--red)}
+.lb .b{font-weight:700;font-size:13px}
+.dim{opacity:.25}
+@media(prefers-reduced-motion:no-preference){.n,.e,.lb{transition:opacity .2s}}
+.panel{background:var(--zone);border-radius:12px;padding:18px 20px}
+.panel h3{font:600 26px/1.1 var(--g);margin:0 0 10px}
+.panel h3.m{font:600 22px/1.2 var(--m)}
+.sig{font:14px/1.5 var(--m);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 14px;overflow-wrap:anywhere}
+.panel dl{margin:0;display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:10px 14px}
+.panel dt{font-weight:600;font-size:14.5px;padding-top:1px}
+.panel dd{margin:0;font-size:15.5px}
+.panel code{background:var(--bg)}
+@media(max-width:520px){.panel dl{grid-template-columns:minmax(0,1fr);gap:2px}.panel dd{margin-bottom:10px}}
+.rail{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 14px}
+.rail li{border-top:5px solid var(--co);padding-top:10px}
+.rail b{display:block;font:600 21px var(--g);margin-bottom:4px}
+.rail span{font-size:15px}
+.sub{font:600 15px var(--b);margin:26px 0 10px}
+.two{display:grid;gap:36px}
+@media(min-width:1000px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font:600 14px var(--b);color:var(--mute);border-bottom:2px solid var(--ink);padding:6px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+td:first-child{font:600 14px var(--m);white-space:nowrap}
+.calls{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);margin:0;border-top:2px solid var(--ink)}
+.calls dt,.calls dd{border-bottom:1px solid var(--line);padding:9px 0;margin:0}
+.calls dt{font-weight:600;font-size:15px;padding-right:12px}
+.calls dd{font-size:15px}
+.fit{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.fit section{background:var(--bg);border-radius:12px;padding:18px 20px}
+.fit h3{font:600 21px var(--g);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.fit h3 i{width:14px;height:14px;border-radius:3px;background:var(--co);flex:none}
+.fit .no h3 i{background:var(--red)}
+.fit .lim h3 i{background:var(--ink)}
+.fit ul{margin:0;padding-left:18px}
+.fit li{margin-bottom:8px;font-size:15.5px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font:600 13px var(--b);color:var(--mute)}.stack td:empty{display:none}.calls{grid-template-columns:minmax(0,1fr)}.calls dt{border-bottom:0;padding-bottom:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="w">
+<h1>t: the ticket flow, v0.2</h1>
+<p>Eight commands take a GitHub issue to a merged PR, and keep the issue thread current on the way. Each step writes a file that the next one reads, so any step can start in a fresh session. Every run ends with one Next line that says what to run.</p>
+<nav aria-label="Sections"><a href="#map-sec">Map</a><a href="#thread-sec">Issue thread</a><a href="#next-sec">What comes Next</a><a href="#tpl-sec">Templates</a><a href="#who-sec">Who runs what</a><a href="#files-sec">Files</a><a href="#calls-sec">Your calls</a><a href="#fit-sec">Does it fit</a></nav>
+</div></header>
+
+<section class="band" id="map-sec"><div class="w">
+<h2>Eight commands, three lanes</h2>
+<p class="lede">Pick a lane and step through it, or click any stage. The ids are examples: #512 is a ticket, #500 an epic, and 500/s2 one of its stories.</p>
+<div class="bar">
+  <div class="grp"><span class="lab">Lane</span>
+    <div class="seg" id="lanes" role="group" aria-label="Lane"><button data-v="lite" aria-pressed="false">Lite</button><button data-v="full" aria-pressed="true">Full</button><button data-v="epic" aria-pressed="false">Epic</button><button data-v="all" aria-pressed="false">All</button></div>
+  </div>
+  <div class="grp"><span class="lab">Any time</span><button class="chip" data-k="revise">/t:revise</button><button class="chip" data-k="status">/t:status</button><button class="chip" data-k="comment">/t:comment</button></div>
+</div>
+<div class="walk"><button class="nav" id="prev" aria-label="Previous stage">‹</button><p><span class="k" id="cnt"></span><span id="cap">Pick a lane, then step through it.</span></p><button class="nav" id="next" aria-label="Next stage">›</button></div>
+
+<div class="main">
+<figure>
+<div class="map">
+<svg id="map" viewBox="0 0 760 940" role="img" aria-label="A GitHub issue goes into /t:init, which splits into the lite, full and epic lanes. Lite and full meet at build, then go through validate, pr, merge and close. Each epic story loops back to init, and its close leads on to the next story. Init, plan and close also draft issue comments.">
+<defs>
+<marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--mute)"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--co)"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--red)"/></marker>
+</defs>
+<g id="edges">
+<path class="e" data-l="lite full epic" d="M380 65V103"/>
+<path class="e" data-l="lite" data-n="epic" d="M380 155V215H125V273"/>
+<path class="e" data-l="full" data-n="epic" d="M380 155V273"/>
+<path class="e" data-l="epic" d="M380 155V215H635V273"/>
+<path class="e" data-l="full" data-n="epic" d="M380 325V373"/>
+<path class="e x" data-l="full" data-n="epic" d="M285 400H258V300H283"/>
+<path class="e f" data-l="full" data-n="epic" d="M380 425V493"/>
+<path class="e f" data-l="lite" data-n="epic" d="M125 325V470H300V493"/>
+<path class="e" data-l="epic" d="M635 325V373"/>
+<path class="e f" data-l="epic" d="M730 400H748V130H492"/>
+<path class="e f" data-l="lite full epic" d="M380 545V593"/>
+<path class="e x" data-l="lite full epic" d="M270 620H232V520H258"/>
+<path class="e" data-l="lite full epic" d="M380 645V693"/>
+<path class="e" data-l="lite full epic" d="M380 745V783"/>
+<path class="e" data-l="lite full epic" d="M380 835V873"/>
+<path class="e" data-l="lite full" d="M270 900H202"/>
+<path class="e" data-l="epic" d="M490 900H558"/>
+<path class="e f" data-l="epic" d="M635 875V427"/>
+</g>
+<g id="labels">
+<text class="lb" data-l="lite" data-n="epic" x="135" y="246"><tspan class="b">lite</tspan><tspan x="135" dy="15">one repo, known fix</tspan></text>
+<text class="lb" data-l="full" data-n="epic" x="390" y="246"><tspan class="b">full</tspan><tspan x="390" dy="15">contract or unknowns</tspan></text>
+<text class="lb" data-l="epic" x="645" y="246"><tspan class="b">epic</tspan><tspan x="645" dy="15">ships in parts</tspan></text>
+<text class="lb x" data-l="full" data-n="epic" x="250" y="344" text-anchor="end">NEEDS REVISION<tspan x="250" dy="15">round 2, then stop</tspan></text>
+<text class="lb" data-l="full" data-n="epic" x="390" y="465">approved, or your call</text>
+<text class="lb" data-l="epic" x="645" y="353">sub-issues</text>
+<text class="lb" data-l="epic" x="740" y="120" text-anchor="end">each story: /t:init 500/s2</text>
+<text class="lb" data-l="lite full epic" x="390" y="573">all Steps ticked</text>
+<text class="lb x" data-l="lite full epic" x="224" y="566" text-anchor="end">a scenario fails:<tspan x="224" dy="15">fix or settle, rerun it</tspan></text>
+<text class="lb" data-l="lite full epic" x="390" y="673">all pass or waived</text>
+<text class="lb" data-l="lite full epic" x="390" y="768">PRs open</text>
+<text class="lb" data-l="lite full epic" x="390" y="858">all merged</text>
+<text class="lb" data-l="lite full" x="236" y="891" text-anchor="middle">lite, full</text>
+<text class="lb" data-l="epic" x="524" y="891" text-anchor="middle">a story</text>
+<text class="lb" data-l="epic" x="645" y="655">next story</text>
+</g>
+<g id="nodes">
+<g class="n" data-k="issue" data-l="lite full epic" tabindex="0" role="button" aria-label="GitHub issue"><rect x="270" y="15" width="220" height="50" rx="8"/><text class="t" x="380" y="37">GitHub issue</text><text class="s" x="380" y="54">its number is the ticket id</text></g>
+<g class="n" data-k="init" data-l="lite full epic" tabindex="0" role="button" aria-label="/t:init"><rect x="270" y="105" width="220" height="50" rx="8"/><text class="c" x="380" y="127">/t:init</text><text class="s" x="380" y="144">reads issue + code, picks lane</text><g class="th"><rect x="276" y="96" width="48" height="18" rx="9"/><text x="300" y="109">thread</text></g></g>
+<g class="n" data-k="lite" data-l="lite" data-n="epic" tabindex="0" role="button" aria-label="lite lane"><rect x="30" y="275" width="190" height="50" rx="8"/><text class="t" x="125" y="297">lite lane</text><text class="s" x="125" y="314">Steps written at init</text></g>
+<g class="n" data-k="plan" data-l="full" data-n="epic" tabindex="0" role="button" aria-label="/t:plan"><rect x="285" y="275" width="190" height="50" rx="8"/><text class="c" x="380" y="297">/t:plan</text><text class="s" x="380" y="314">plan.md + Steps + scenarios</text><g class="th"><rect x="291" y="266" width="48" height="18" rx="9"/><text x="315" y="279">thread</text></g></g>
+<g class="n" data-k="rev" data-l="full" data-n="epic" tabindex="0" role="button" aria-label="t:reviewer"><rect x="285" y="375" width="190" height="50" rx="8"/><text class="c" x="380" y="397">t:reviewer</text><text class="s" x="380" y="414">cold read, 2 rounds max</text></g>
+<g class="n" data-k="epic" data-l="epic" tabindex="0" role="button" aria-label="epic lane"><rect x="540" y="275" width="190" height="50" rx="8"/><text class="t" x="635" y="297">epic lane</text><text class="s" x="635" y="314">Breakdown + sub-issues</text></g>
+<g class="n" data-k="story" data-l="epic" tabindex="0" role="button" aria-label="each story"><rect x="540" y="375" width="190" height="50" rx="8"/><text class="t" x="635" y="397">each story</text><text class="s" x="635" y="414">a ticket of its own</text></g>
+<g class="n" data-k="build" data-l="lite full epic" tabindex="0" role="button" aria-label="build, your part"><rect x="260" y="495" width="240" height="50" rx="8"/><text class="t" x="380" y="517">build</text><text class="s" x="380" y="534">you + Claude, Steps ticked</text><g class="you"><rect x="458" y="486" width="36" height="18" rx="9"/><text x="476" y="499">you</text></g></g>
+<g class="n" data-k="validate" data-l="lite full epic" tabindex="0" role="button" aria-label="/t:validate"><rect x="270" y="595" width="220" height="50" rx="8"/><text class="c" x="380" y="617">/t:validate</text><text class="s" x="380" y="634">scenarios run, evidence saved</text></g>
+<g class="n" data-k="pr" data-l="lite full epic" tabindex="0" role="button" aria-label="/t:pr"><rect x="270" y="695" width="220" height="50" rx="8"/><text class="c" x="380" y="717">/t:pr</text><text class="s" x="380" y="734">opens the PRs, on your yes</text></g>
+<g class="n" data-k="merge" data-l="lite full epic" tabindex="0" role="button" aria-label="review and merge, your part"><rect x="270" y="785" width="220" height="50" rx="8"/><text class="t" x="380" y="807">review, merge</text><text class="s" x="380" y="824">merging stays yours</text><g class="you"><rect x="448" y="776" width="36" height="18" rx="9"/><text x="466" y="789">you</text></g></g>
+<g class="n" data-k="close" data-l="lite full epic" tabindex="0" role="button" aria-label="/t:close"><rect x="270" y="875" width="220" height="50" rx="8"/><text class="c" x="380" y="897">/t:close</text><text class="s" x="380" y="914">checks merges, archives</text><g class="th"><rect x="276" y="866" width="48" height="18" rx="9"/><text x="300" y="879">thread</text></g></g>
+<g class="n" data-k="archive" data-l="lite full" tabindex="0" role="button" aria-label="archive"><rect x="50" y="875" width="150" height="50" rx="8"/><text class="c" x="125" y="897">tickets/archive/</text><text class="s" x="125" y="914">closed, off the board</text></g>
+<g class="n" data-k="erow" data-l="epic" tabindex="0" role="button" aria-label="epic Stories row"><rect x="560" y="875" width="150" height="50" rx="8"/><text class="t" x="635" y="897">epic › Stories</text><text class="s" x="635" y="914">row set to done</text></g>
+</g>
+</svg>
+</div>
+<figcaption>
+<span><svg width="36" height="10" aria-hidden="true"><line x1="0" y1="5" x2="36" y2="5" style="stroke:var(--mute)" stroke-width="2" stroke-dasharray="6 5"/></svg>start a fresh session</span>
+<span><svg width="36" height="10" aria-hidden="true"><line x1="0" y1="5" x2="36" y2="5" style="stroke:var(--red)" stroke-width="2"/></svg>loops back on a failure</span>
+<span><code>mono</code>a command you type</span>
+<span><svg width="36" height="18" aria-hidden="true"><rect width="36" height="18" rx="9" style="fill:var(--ink)"/><text x="18" y="13" text-anchor="middle" style="fill:var(--bg);font:600 11px system-ui,sans-serif">you</text></svg>your part</span>
+<span><svg width="50" height="20" aria-hidden="true"><rect x="1" y="1" width="48" height="18" rx="9" style="fill:var(--bg);stroke:var(--co)" stroke-width="1.5"/><text x="25" y="14" text-anchor="middle" style="fill:var(--co);font:600 11px system-ui,sans-serif">thread</text></svg>drafts an issue comment, posts on your yes</span>
+</figcaption>
+</figure>
+<aside class="panel" id="panel" aria-live="polite"><p>Click a stage on the map to see what it does.</p></aside>
+</div>
+</div></section>
+
+<section class="band z" id="thread-sec"><div class="w">
+<h2>The issue thread tells the story</h2>
+<p class="lede">The stages marked thread draft a comment into out/. Nothing goes up until you say yes, and each posted URL lands in ticket.md › Thread, so the next comment can link back to it. Read top to bottom, the issue shows what was found, what was planned, what changed and what shipped.</p>
+<ol class="tl">
+<li><span class="who">/t:init · every lane</span><b>Analysis</b>Problem, cause (confirmed or hypothesis) and size. Today's flow as arrow chains, options with a pick, scope, numbered open questions.</li>
+<li><span class="who">/t:plan · full<br>/t:init · lite, epic</span><b>Plan</b>Approach, PRs and merge order, a link to the Analysis. Decisions needed, design, each step with the test that proves it, scenarios, risks.</li>
+<li class="rep"><span class="who">/t:revise · each change</span><b>Update<span class="tag">↻ repeats</span></b>A was → now table, why, the effect on steps, scope and PRs, what still holds, what needs your OK.</li>
+<li><span class="who">/t:close</span><b>Closeout</b>What shipped, with PR links. Deviations, and follow-ups as issue numbers.</li>
+</ol>
+<p class="aside">Between them, any time: <code>/t:comment 512 findings</code>, <code>signoff</code> or <code>status</code>, the last being three lines: Done, Next, Blocked.</p>
+
+<h3 class="h">/t:revise folds a change in</h3>
+<ol class="rail">
+<li><b>1 · The change</b><span>One line, typed as a correction (a claim was wrong), a finding (a new fact) or a direction (approach or scope moved).</span></li>
+<li><b>2 · Snapshot</b><span>analysis.md and plan.md are copied to <code>ref/plan-r1.md</code> and so on first. These docs have no git history.</span></li>
+<li><b>3 · Update</b><span>In place, so each doc states the current truth. A Decision per change; Steps and scenarios follow.</span></li>
+<li><b>4 · Review</b><span>A full ticket whose plan changed goes back to the reviewer: two rounds, under this run's heading.</span></li>
+<li><b>5 · Thread</b><span>Picks the mode from the table below, drafts the comment, names the mode and asks once.</span></li>
+</ol>
+<p class="aside" style="margin-top:14px">You needn't remember it. The build prompt, <code>/t:status</code> on drift, validate's Settle prompt, <code>/t:plan</code> on an already-reviewed plan and <code>/t:init</code> on an existing ticket all point you to it. So does any Next after a session that changed the analysis or plan.</p>
+
+<h3 class="h">Every post goes through one gate</h3>
+<div class="map">
+<svg class="pipe" viewBox="0 0 980 196" role="img" aria-label="A drafted comment in out/ is checked, then you are asked once to post it. On yes it is posted and its URL goes in ticket.md's Thread table. A line that names a path a GitHub reader can't open, without saying so, or that holds a secret, stops it, and nothing is posted.">
+<path class="e" d="M170 52H208"/><path class="e" d="M370 52H408"/><path class="e" d="M570 52H608"/><path class="e" d="M770 52H808"/>
+<path class="e x" d="M290 80V118"/>
+<text class="lb" x="389" y="44" text-anchor="middle">clean</text>
+<text class="lb" x="589" y="44" text-anchor="middle">yes</text>
+<g class="pb"><rect x="10" y="24" width="160" height="56" rx="8"/><text class="t" x="90" y="47">draft</text><text class="m" x="90" y="66">out/comment-&lt;kind&gt;.md</text></g>
+<g class="pb"><rect x="210" y="24" width="160" height="56" rx="8"/><text class="t" x="290" y="47">check</text><text class="s" x="290" y="66">no hidden paths, no secrets</text></g>
+<g class="pb"><rect x="410" y="24" width="160" height="56" rx="8"/><text class="t" x="490" y="47">Post to #512?</text><text class="s" x="490" y="66">asked once, mode named</text><g class="you"><rect x="523" y="15" width="36" height="18" rx="9"/><text x="541" y="28">you</text></g></g>
+<g class="pb"><rect x="610" y="24" width="160" height="56" rx="8"/><text class="t" x="690" y="47">post</text><text class="s" x="690" y="66">new, edit or supersede</text></g>
+<g class="pb"><rect x="810" y="24" width="160" height="56" rx="8"/><text class="t" x="890" y="47">Thread row</text><text class="s" x="890" y="66">kind, date, URL, note</text></g>
+<text class="lb" x="90" y="100" text-anchor="middle">printed for you to read</text>
+<text class="lb" x="490" y="100" text-anchor="middle">no: it stays in out/</text>
+<text class="lb" x="690" y="100" text-anchor="middle">with your gh login</text>
+<text class="lb" x="890" y="100" text-anchor="middle">the next comment links it</text>
+<g class="pb x"><rect x="173" y="120" width="234" height="62" rx="8"/><text class="t" x="290" y="141">NOT POSTED</text><text class="s" x="290" y="159">a hidden local path or a secret:</text><text class="s" x="290" y="175">fix the line, post again</text></g>
+</svg>
+</div>
+
+<div class="two" style="margin-top:28px">
+<div>
+<h3 class="h" style="margin-top:0">Changing a posted comment: three modes</h3>
+<table class="stack">
+<thead><tr><th>mode</th><th>when</th><th>the old comment</th></tr></thead>
+<tbody>
+<tr><td>edit in place</td><td>Small (wording, a detail), and nobody has acted on it.</td><td>Rewritten. Thread notes "edited" and the date.</td></tr>
+<tr><td>supersede in part</td><td>Small, but someone may have acted on the old text.</td><td>Keeps its text under a banner: <i>Superseded in part by update 2026-12-14: …</i></td></tr>
+<tr><td>new comment</td><td>A new cause, approach or scope; a separate focus; new findings; progress after a while.</td><td>Left alone, or bannered <i>Superseded</i> if the new one replaces it.</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h3 class="h" style="margin-top:0">Every reference resolves first</h3>
+<dl class="calls">
+<dt>a ticket doc</dt><dd>The URL of the comment that carried it, or the content itself.</dd>
+<dt>runs/ evidence</dt><dd>The line that proves it, quoted.</dd>
+<dt>a path git ignores</dt><dd>Dropped.</dd>
+<dt>a tracked file</dt><dd>Its repo path, or a GitHub link to it.</dd>
+<dt>must mention it</dt><dd>Say so in that line: "the full run log stays in my notes, not on GitHub". Nobody finds out on their own that it's missing.</dd>
+</dl>
+<p class="aside" style="margin-top:10px">The same check runs on PR bodies before <code>/t:pr</code> opens or updates a PR.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="next-sec"><div class="w">
+<h2>Next follows what happened</h2>
+<p class="lede">Every run ends with one Next line, the first of four checks. A change anywhere, in the session, on GitHub or in git, is routed before the routine step, so the docs, the issue thread and the code don't drift apart.</p>
+<ol class="rail">
+<li><b>1 · This session</b><span>Changed the cause, approach, scope or goal, a decision, or settled an open question → <code>/t:revise 512</code></span></li>
+<li><b>2 · Signals</b><span>What changed on GitHub, in git or in the ticket's files since it last looked: the first line's command.</span></li>
+<li><b>3 · A ❌</b><span>A Fix or Settle prompt per failing scenario, with its rerun inside.</span></li>
+<li><b>4 · The step</b><span>The routine next stage, below.</span></li>
+</ol>
+<h3 class="h">What it notices, and what it suggests</h3>
+<table class="stack route">
+<thead><tr><th>what happened</th><th>noticed by</th><th>Next</th></tr></thead>
+<tbody>
+<tr><td>You change the cause, approach, scope or goal, or settle an open question, in any session</td><td>the rules in every command, the build prompt, a CLAUDE.md carrying <code>examples/CLAUDE-snippet.md</code></td><td><code>/t:revise 512</code></td></tr>
+<tr><td>analysis.md or plan.md edited outside init, plan or revise</td><td>the plugin's Stop hook, in any session</td><td><code>/t:revise 512</code></td></tr>
+<tr><td>The issue's description edited, or someone else comments</td><td>signals: GitHub, since the ticket last read the issue</td><td><code>/t:revise 512</code></td></tr>
+<tr><td>plan.md changed after its last review</td><td>signals: the ticket's files</td><td><code>/t:revise 512</code>, which re-reviews</td></tr>
+<tr><td>The work now ships in parts · a lite ticket needs a contract change · a story's change touches its epic</td><td>/t:revise</td><td><code>/t:init 512 --epic</code> · <code>/t:plan 512</code> · <code>/t:revise 500</code></td></tr>
+<tr><td>A scenario fails</td><td>/t:validate</td><td>"Fix S1 …" or "Settle S2 …"</td></tr>
+<tr><td>Code committed after the last validation run</td><td>signals: git</td><td><code>/t:validate 512</code></td></tr>
+<tr><td>PR bodies older than the last commit or run</td><td>signals: git and out/</td><td><code>/t:pr 512</code>, which updates the open PRs</td></tr>
+<tr><td>A PR gets changes requested</td><td>signals: GitHub</td><td>"Address the review on &lt;PR&gt;"</td></tr>
+<tr><td>Every PR merged</td><td>signals: GitHub</td><td><code>/t:close 512</code></td></tr>
+<tr><td>The issue closed as not planned, or the work dropped</td><td>signals: GitHub, or you</td><td><code>/t:close 512 --drop "why"</code></td></tr>
+<tr><td>A decision needs sign-off</td><td>signals: Decisions with no signoff comment</td><td>Also: <code>/t:comment 512 signoff</code></td></tr>
+<tr><td>An issue with no ticket folder yet</td><td>every command</td><td><code>/t:init 530</code></td></tr>
+</tbody>
+</table>
+<p class="aside" style="margin-top:12px">Signals come from the script: one GitHub call per ticket, or one for the whole board, plus git and file times. Every command prints them; the board shows each ticket's first. Once <code>/t:revise</code> has taken in the issue, its signal clears.</p>
+<h3 class="h">4 · By step, when nothing above applies</h3>
+<ol class="rail">
+<li><b>init</b><span>full: <code>/t:plan 512</code>. lite: the build prompt, in a fresh session.</span></li>
+<li><b>plan</b><span>The build prompt, in a fresh session.</span></li>
+<li><b>build</b><span>"Build step n of #512" for the first open step. All ticked: <code>/t:validate 512</code>, in a fresh session. The approach moved: <code>/t:revise 512</code>.</span></li>
+<li><b>validate</b><span><code>/t:pr 512</code>.</span></li>
+<li><b>pr</b><span><code>/t:close 512</code>, once the PRs are merged. Till then, <code>/t:status 512</code> picks up a merge or a review.</span></li>
+<li><b>closed</b><span>A story: the epic's next story. Anything else: <code>/t:status</code>, the board.</span></li>
+</ol>
+<p class="sub">An epic has its own three stages</p>
+<ol class="rail">
+<li><b>init</b><span>Breakdown written and sub-issues drafted.</span></li>
+<li><b>stories</b><span>The board picks the epic's next story: the first open one whose after-stories are all done.</span></li>
+<li><b>closed</b><span><code>/t:close 500</code>, once every story is done.</span></li>
+</ol>
+</div></section>
+
+<section class="band z" id="tpl-sec"><div class="w">
+<h2>What the texts look like</h2>
+<p class="lede">From <code>templates/</code>. The order is fixed, a section that would be empty is dropped, and at most three GitHub alerts appear in one text.</p>
+<div class="sks">
+<article class="sk"><h3>PR body <code>pr.md</code></h3><ul>
+<li><i>- the gist</i><span>1–3 bullets: what merges and what it enables. Stop here and you know.</span></li>
+<li class="al"><i>&gt; [!IMPORTANT]</i><span>Only when something must happen before or after merge.</span></li>
+<li><i>## 🚩 Needs attention before merge</i><span>Merge-blocking, then Prod-blocking.</span></li>
+<li><i>## What happened</i><span>Symptom → cause, 2–4 lines.</span></li>
+<li><i>## What changed</i><span>By concern: an area table, arrow chains, ASCII before → after. A collapsed Walkthrough, left out with --short.</span></li>
+<li><i>## Before you run it</i><span>Migrate, rebuild, env, in a bash block.</span></li>
+<li><i>## How to verify</i><span>Numbered: command → expected.</span></li>
+<li><i>## Validation</i><span>S · scenario · ✅ the output line that proves it.</span></li>
+<li class="al nt"><i>&gt; [!NOTE] Not verified</i><span>What wasn't exercised, and why.</span></li>
+<li><i>## Related</i><span>PR · repo · brings · merge order.</span></li>
+<li><i>Closes #512</i><span>In exactly one body; Part of #512 in the rest.</span></li>
+</ul></article>
+<article class="sk"><h3>Analysis comment <code>comment-analysis.md</code></h3><ul>
+<li><i>## Analysis: &lt;the finding&gt;</i><span>The title states the point.</span></li>
+<li><i>- Problem · Cause · Size</i><span>Three bullets. The cause is marked confirmed or hypothesis.</span></li>
+<li><i>### What happens today</i><span>Arrow chains with file:line, or the observed behaviour.</span></li>
+<li><i>### Root cause</i><span>Each claim confirmed, with its evidence quoted, or a hypothesis with how to confirm it.</span></li>
+<li><i>### Options</i><span>Option · how · cost · risk, then the Pick and why.</span></li>
+<li><i>### Scope</i><span>In, Out, and Noticed (worth its own ticket).</span></li>
+<li><i>### Open questions</i><span>Numbered, so a reply can say "2: yes".</span></li>
+</ul></article>
+<article class="sk"><h3>Plan comment <code>comment-plan.md</code></h3><ul>
+<li><i>## Plan: &lt;the approach&gt;</i><span>The title states the approach.</span></li>
+<li><i>- Approach · Delivers · Builds on</i><span>The PRs and merge order; Builds on links the posted Analysis.</span></li>
+<li class="al"><i>&gt; [!IMPORTANT]</i><span>Only when something needs your OK before building.</span></li>
+<li><i>### Decisions needed</i><span>Options, the pick and why, and what it blocks.</span></li>
+<li><i>### Design</i><span>Contracts before → after, ASCII views, arrow chains.</span></li>
+<li><i>### Steps</i><span># · change · repo · the test that fails without it. An epic has Stories instead.</span></li>
+<li><i>### Validation</i><span>S · scenario · expected.</span></li>
+<li><i>### Risks and rollback · Out of scope</i><span>Each risk with how it's caught; each exclusion with an issue or "not planned".</span></li>
+</ul></article>
+<article class="sk"><h3>Update comment <code>comment-update.md</code></h3><ul>
+<li><i>## Update 2026-12-14: &lt;what changed&gt;</i><span>Or "Correction: &lt;the claim&gt; was wrong".</span></li>
+<li><i>&lt;one line&gt;</i><span>What prompted it: a finding, a test run, a discussion, a merged PR.</span></li>
+<li><i>| | was | now |</i><span>One row per change: cause, approach, scope, a step, a decision.</span></li>
+<li><i>### Why</i><span>The evidence: arrow chains, a quoted log line, a measurement.</span></li>
+<li><i>### Effect</i><span>Steps, Scope, PRs.</span></li>
+<li><i>**Still holds:**</i><span>What stays as written, in one line.</span></li>
+<li><i>### Needs your OK</i><span>Numbered, each with what I recommend.</span></li>
+<li><i>&gt; **Superseded … by update 2026-12-14**</i><span>The banner the old comment gets, on your OK.</span></li>
+</ul>
+<p>The short kinds (findings, signoff, status, closeout) are one-line specs in <code>comments.md</code>.</p></article>
+</div>
+</div></section>
+
+<section class="band"><div class="w" id="who-sec">
+<h2>Who runs what</h2>
+<p class="lede">Split on who starts it. There are no model-invoked skills: a ticket changes only when you run a command.</p>
+<div class="who">
+<section><h3>You run</h3><p class="ax">user-invoked · the 8 commands</p>
+<p class="cmds"><code>/t:init</code><code>/t:plan</code><code>/t:revise</code><code>/t:status</code><code>/t:validate</code><code>/t:pr</code><code>/t:comment</code><code>/t:close</code></p>
+<p>Claude suggests the next one in every Next line and never starts one itself, so nothing loads into sessions that don't use the flow.</p></section>
+<section><h3>Claude runs, inside a command</h3><p class="ax">launched by a command</p><ul>
+<li><code>t:reviewer</code> agent: Sonnet, read-only, cold-reads the plan against the code. Launched by <code>/t:plan</code> and <code>/t:revise</code>; it may run in the background.</li>
+<li><code>ticket.sh</code>: loads each command's context (rules, profile, ticket, issue, git, signals, templates) before Claude starts. It reads GitHub and never writes to it.</li>
+<li><code>gh-write.sh</code>: every GitHub write (comments, sub-issues, pushes and PRs), run only after your yes in chat. No command pre-approves it, so Claude Code asks too. It sends nothing that names a local path or holds a secret.</li></ul></section>
+<section><h3>Runs by itself</h3><p class="ax">plugin hooks, in every session; each leaves at once unless a ticket is involved</p><ul>
+<li>Each reviewer verdict goes into review.md word for word, whether the reviewer ran in the foreground or the background. Two rounds per run at most; review.md takes no other edits.</li>
+<li><code>/t:plan</code> and <code>/t:revise</code> can't print their Next with an unreviewed plan or a missing step: Claude is sent back once to finish. <code>/t:revise</code> then marks the issue as read.</li>
+<li>A ticket's analysis.md or plan.md edited outside init, plan or revise → Claude says so and suggests <code>/t:revise</code>.</li></ul></section>
+</div>
+</div><div class="w two" style="margin-top:44px">
+<div id="files-sec">
+<h2>One folder per ticket</h2>
+<p class="lede">Path: <code>tickets/512-&lt;slug&gt;/</code> in the repo you run Claude from (the parent, with submodules): one per ticket, however many repos it touches; closed ones move to <code>tickets/archive/2026/</code>. Git ignores <code>tickets/</code> in your clone unless the profile says <code>track: yes</code>. ticket.md is the spine: every command reads it first.</p>
+<table class="stack">
+<thead><tr><th>file</th><th>written by</th><th>holds</th></tr></thead>
+<tbody>
+<tr><td>ticket.md</td><td>every command</td><td>Goal, Repos (path, branch, worktree, PR), Decisions, Open, Deviations, Steps, Validation, plus Stories for an epic. 100-line budget.</td></tr>
+<tr><td>analysis.md</td><td>init (full, epic)</td><td>Problem, current state as arrow chains, root cause, options, scope, and the Breakdown for an epic. 150 lines.</td></tr>
+<tr><td>plan.md</td><td>plan</td><td>Approach, design, tests, risks. The reasoning only: the checklist lives in ticket.md. 150 lines.</td></tr>
+<tr><td>review.md</td><td>a hook, never Claude</td><td>Each reviewer reply, word for word, as Round 1 and Round 2. A later /t:revise run gets its own heading.</td></tr>
+<tr><td>ticket.md › Thread</td><td>the post step</td><td>Every posted comment's kind, date and URL, and whether it was edited or superseded.</td></tr>
+<tr><td>notes.md</td><td>anyone</td><td>A journal. Searched with grep, never loaded whole.</td></tr>
+<tr><td>out/</td><td>init, plan, revise, pr, comment, close</td><td>Text for GitHub: PR bodies, issue comments, sub-issue drafts. Names no path a GitHub reader can't open, or says in that line that it's local; the post step checks.</td></tr>
+<tr><td>runs/</td><td>validate</td><td>Raw output and pasted results, stamped <code>2026-12-13-0642-S1.txt</code>.</td></tr>
+<tr><td>ref/</td><td>validate, revise, you</td><td>walkthrough.md, deep dives, and revise's snapshots: analysis-r1.md, plan-r1.md.</td></tr>
+<tr><td>s2-&lt;slug&gt;/</td><td>a story's init</td><td>An epic's stories, one level deep, never deeper.</td></tr>
+</tbody>
+</table>
+<p class="lede" style="margin-top:14px">Your repo's profile is <code>.claude/ticket-flow.md</code>. It holds the ticket folder and whether git tracks it, the base branch, GitHub repo, the repos with their test commands, contract docs, review checks, how validation runs, and commit and PR style. The first init drafts it from the repo.</p>
+</div>
+<div id="calls-sec">
+<h2>Where it waits for you</h2>
+<p class="lede">You own the ticket. These are the points where Claude stops for a decision.</p>
+<dl class="calls">
+<dt>first init</dt><dd>Approve the profile it drafted.</dd>
+<dt>init</dt><dd>Override the lane with a flag. A later <code>--epic</code> promotes the ticket.</dd>
+<dt>epic init</dt><dd>Say yes or no to creating the sub-issues on GitHub.</dd>
+<dt>plan</dt><dd>Answer the open questions that change the approach.</dd>
+<dt>plan, round 2</dt><dd>Still NEEDS REVISION? Build as is, or settle the Criticals with <code>/t:revise</code>.</dd>
+<dt>build</dt><dd>The work and the commits are yours.</dd>
+<dt>revise</dt><dd>Claude suggests it when the direction moves; you run it and confirm the change in one line.</dd>
+<dt>validate</dt><dd>Run your own checks and paste the results. Waive a scenario, or fix a wrong row.</dd>
+<dt>pr</dt><dd>Say yes to pushing the branches and opening the PRs, ready or draft.</dd>
+<dt>merge</dt><dd>Get the PRs reviewed and merge them.</dd>
+<dt>posting</dt><dd>Say yes before any comment goes on the issue, and confirm the mode: edit, supersede or new.</dd>
+<dt>close</dt><dd>Say how a pending sign-off was settled. Keep or skip the lessons.</dd>
+<dt>sign-off</dt><dd>Off by default. Claude flags a decision only when it changes a shared contract, departs from someone else's spec, or touches prod, security or confidential data. You choose whether it goes for sign-off.</dd>
+</dl>
+</div>
+</div></section>
+
+<section class="band z" id="fit-sec"><div class="w">
+<h2>Does it fit how you work?</h2>
+<p class="lede">What it's built for, and where it rubs.</p>
+<div class="fit">
+<section><h3><i></i>Fits when</h3><ul>
+<li>Your work starts from GitHub issues and may span several repos or submodules. Each ticket's Repos table keeps the path, branch, worktree and PR for each repo.</li>
+<li>You pick work up days later or in a new session. The state lives in files, not in chat.</li>
+<li>You want PR bodies with quoted evidence and an attention block, without writing them yourself.</li>
+<li>You run epics as sub-issues and want the board to tell you which story is next.</li>
+<li>You want the issue thread to show the work as it goes (analysis, plan, each change of direction, the closeout), in one shape every time.</li>
+</ul></section>
+<section class="no"><h3><i></i>Rubs when</h3><ul>
+<li>A change has no issue. Init needs an issue number, a URL or an epic's story id.</li>
+<li>Your tracker isn't GitHub.</li>
+<li>You want Claude to commit or merge. Those stay yours. PRs, issue comments and sub-issues it opens only after your yes.</li>
+<li>The fix is one line. Even lite writes a ticket.md, and pr expects a validate run or your waiver.</li>
+</ul></section>
+<section class="lim"><h3><i></i>Limits</h3><ul>
+<li>Needs Claude Code 2.1.337 or later on macOS, Linux or WSL, with <code>gh</code> (signed in to github.com or your Enterprise host), bash, git and python3. One profile reads issues from one GitHub repo.</li>
+<li>The reviewer runs on Sonnet: at most two rounds per <code>/t:plan</code> or <code>/t:revise</code> run.</li>
+<li>Signals look at the issue's last 30 comments and the PRs recorded in ticket.md, once per command run. Nothing watches in between.</li>
+<li>Ticket docs have no git history unless you set <code>track: yes</code>. <code>/t:revise</code> keeps each old version in ref/ either way.</li>
+</ul></section>
+</div>
+</div></section>
+
+<footer class="band"><div class="w">Part of the <code>t</code> plugin, v0.2. What the commands do is defined in <code>skills/</code>, <code>reference/rules.md</code> and <code>reference/github.md</code>.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const svg=$('#map'),panel=$('#panel'),cap=$('#cap'),cnt=$('#cnt'),prev=$('#prev'),next=$('#next');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>esc(t).replace(/\{([^}]+)\}/g,'<code>$1</code>');
+const N={
+issue:{t:`GitHub issue`,r:[
+ [`Is`,`The starting point. Its number becomes the ticket id and the folder name, {tickets/512-<slug>/}. A story with no issue of its own is {500/s2}.`],
+ [`Needs`,`{gh}, signed in. Works with GitHub issues only.`]]},
+init:{t:`/t:init`,m:1,s:`/t:init <issue# | url | epic#/s<n>> [--lite | --full | --epic]`,r:[
+ [`Does`,`Reads the issue with its comments and sub-issues. Then reads the code it touches until Current state can be written as arrow chains with file:line. Picks a lane and gives a one-line reason. Doesn't plan.`],
+ [`Lanes`,`Lite: one repo, a known approach, no contract change. Full: one deliverable, but several repos, a contract or schema change, an unknown cause, or open questions. Epic: parts that ship on their own. An issue with sub-issues is always an epic.`],
+ [`Writes`,`{ticket.md} in every lane, and {analysis.md} for full and epic. Lite writes its Steps and Validation now.`],
+ [`Thread`,`Drafts the Analysis comment in every lane, plus the Plan comment for lite and epic, and asks once to post them.`],
+ [`First run`,`No {.claude/ticket-flow.md} yet? It drafts the profile from the repo (repos, test commands, contract docs) and writes it once you approve. It also has git ignore {tickets/} in your clone ({.git/info/exclude}), unless the profile says {track: yes}.`],
+ [`Done when`,`Every acceptance criterion lands somewhere: a Step or scenario in lite, Scope in full, a story in an epic. One that lands nowhere becomes an Open question.`],
+ [`You decide`,`A flag overrides the lane. Running {--epic} on an existing ticket promotes it, and its work so far becomes story s1. Run on an existing ticket with no flag, it stops and points you to {/t:revise 512}.`],
+ [`Next`,`Lite: the build prompt, in a fresh session. Full: {/t:plan 512}. Epic: one {/t:init} per story.`]]},
+lite:{t:`lite lane`,r:[
+ [`Is`,`ticket.md is all the paperwork: Goal, Repos, Decisions, Open, Deviations, Steps, Validation. There's no analysis, plan or review.`],
+ [`Thread`,`Init drafts both the Analysis and the Plan comment, and asks once to post them.`],
+ [`Next`,`The build prompt, in a fresh session. A lite ticket that turns out to need a contract change or a second repo becomes full through {/t:revise 512}.`]]},
+plan:{t:`/t:plan`,m:1,s:`/t:plan <id>`,r:[
+ [`For`,`The first plan of a full ticket. On a lite ticket it says the Steps are the plan and stops. An epic is sent to its stories. Once plan.md is reviewed, any change goes through {/t:revise 512}.`],
+ [`Does`,`First asks any open question that changes the approach, and records your answer as a Decision. Reads analysis.md, every caller of anything renamed or removed, and the tests that pin today's behaviour. Then writes the plan, runs the reviewer and flags sign-off candidates.`],
+ [`Thread`,`Drafts the Plan comment, linking the posted Analysis, and asks once to post it.`],
+ [`Writes`,`{plan.md}: approach, design, tests, risks. In {ticket.md}, Steps gets a checkbox per step, each naming its files and a test that fails without it. Validation gets the scenarios: what, how to check, what to expect.`],
+ [`Done when`,`Every Scope › In item has a Step, every acceptance criterion has a scenario, and review.md has its rounds. A Stop hook checks this before the run can print its Next.`],
+ [`Next`,`The build prompt, in a fresh session, once you've settled any open Critical items.`]]},
+rev:{t:`t:reviewer`,m:1,s:`Sonnet, read-only (Read, Glob, Grep), never saw the conversation`,r:[
+ [`Checks`,`Root cause, coverage, step order, contracts, tests, failure paths, and the review checks in your profile (your stack's rules).`],
+ [`Returns`,`A verdict, APPROVED or NEEDS REVISION, then the Critical items (what, where, the fix), the Minor ones, and what it verified.`],
+ [`Held by hooks`,`It may run in the foreground or the background. A hook writes each reply into {review.md} word for word, as Round n. The planner can't edit review.md or message the reviewer. Each {/t:plan} or {/t:revise} run gets two rounds at most, and a later run gets its own heading.`],
+ [`Round 2 fails`,`Nothing more changes. You see the open Critical items and choose: build as is, or settle them with {/t:revise 512}.`]]},
+epic:{t:`epic lane`,r:[
+ [`Writes`,`analysis.md › Breakdown, and ticket.md › Stories, with columns for the story, issue, status and after. The epic has no Steps or Validation of its own. Its step becomes {stories}.`],
+ [`Sub-issues`,`Existing ones become rows. New ones are drafted as {out/subissue-s2.md}, then it asks you once: "Create these N sub-issues on GitHub?" On yes, {gh-write.sh} creates each one, links it under the epic and fills its Stories row.`],
+ [`Next`,`One line per open story, in after order, each for a fresh session.`]]},
+story:{t:`each story`,r:[
+ [`Is`,`A ticket of its own, in a folder inside the epic's ({s2-<slug>/}), bound by the epic's Decisions. Its own init triages it as lite or full.`],
+ [`On the board`,`A started story shows its own step. Its row in the epic stays todo until its close sets it to done.`],
+ [`Next`,`{/t:init <sub#>} or {/t:init 500/s2}. For one already started: {/t:status 500/s2}.`]]},
+build:{t:`build`,s:`Not a command: the build prompt, in a fresh session`,r:[
+ [`Prompt`,`"Build #512 from ticket.md › Steps (design in plan.md); tick steps as they land; log deviations in ticket.md; if the approach or scope changes, stop and suggest /t:revise 512"`],
+ [`Is`,`Your normal working session. The commits are yours: the plugin never commits.`],
+ [`Tracking`,`Run {/t:status 512} at any point. It ticks Steps from git (a commit or file:line), writes drift to Deviations, and sets {step: build}.`],
+ [`Next`,`"Build step 3 of #512: <the step>" for the first open step. Once all are ticked: {/t:validate 512}, in a fresh session.`]]},
+validate:{t:`/t:validate`,m:1,s:`/t:validate <id> [S1 S3 …]`,r:[
+ [`Does`,`If your profile names a bring-up and it isn't running, runs it first. Runs every scenario fresh, never reusing old evidence, and saves the raw output to {runs/2026-12-13-0642-S1.txt}.`],
+ [`Your part`,`For a check your profile marks as yours, such as a request from your API client or a step in the UI, it gives you the exact request, waits for you to paste the result, and saves the paste as evidence.`],
+ [`Writes`,`The result cell gets one of three: ✅ with evidence, ❌ with the actual value and evidence, or waived with a reason. Only you can waive. With the walkthrough on, each passing flow gets a section in {ref/walkthrough.md}.`],
+ [`On a failure`,`A finding goes into Open. It never fixes code here, and never edits a scenario's check or expected value.`],
+ [`Next`,`One line per ❌. If the code is wrong: "Fix S1 of #512: expired vs applied; then run /t:validate 512 S1". If the scenario is wrong: "Settle S2 of #512: <the conflict>; record the outcome with /t:revise 512, then run /t:validate 512 S2". With no ❌: {/t:pr 512}.`]]},
+pr:{t:`/t:pr`,m:1,s:`/t:pr <id> [--repo <path>] [--short]`,r:[
+ [`Gate`,`If any scenario is neither ✅ nor waived, or code was committed after the last validation run, it stops: {/t:validate 512}. The issue changed: {/t:revise 512} first.`],
+ [`Writes`,`{out/pr-<repo>.md} for each repo with ticket commits, from the PR template: the gist, the attention block, what happened, what changed (by concern), before you run it, how to verify, validation quoting the output that proves each pass, what wasn't verified, a collapsed walkthrough (an ASCII view, one flow per entry point, each contract before and after), and related PRs. The first line is the PR title.`],
+ [`Attention`,`One list for the whole ticket, the same in every body. It covers pending sign-offs, every Deviation, any ❌ or waived scenario, and must-dos before prod, split into Merge-blocking and Prod-blocking. Left out when there's nothing.`],
+ [`--short`,`The bare minimum: the title, the gist, the attention block and any must-happen-at-merge line, and Closes. No walkthrough.`],
+ [`Rules`,`Exactly one body says Closes #512; the others say Part of #512. Then the check runs: every reference a GitHub reader can't open is resolved, or declared local in its line.`],
+ [`Opens`,`Asks once: push and open the PRs, ready or draft? On yes, {gh-write.sh --open-pr} pushes each ticket branch, opens its PR (or updates the one already recorded) and writes the URL into ticket.md › Repos. Several PRs: it then links them to each other.`],
+ [`Next`,`{/t:status 512} picks up reviews and merges. Once every PR is merged: {/t:close 512}.`]]},
+merge:{t:`review, merge`,r:[
+ [`Your part`,`Get each PR reviewed and merge it. The plugin never commits, merges or approves.`],
+ [`Meanwhile`,`If someone asks for an update, {/t:comment 512 status} drafts a three-line one for the issue. A review that asks for changes: {/t:status 512} routes the fixes, {/t:validate} then {/t:pr}.`]]},
+close:{t:`/t:close`,m:1,s:`/t:close <id> [--drop "<why>"]`,r:[
+ [`Gate`,`Checks GitHub live: every PR in ticket.md › Repos must be merged, and a ticket with no PRs recorded fails too. An epic needs every story done. On a miss it lists what's missing and writes nothing.`],
+ [`Sign-off`,`If a decision is still pending, it asks you how it was settled, records the answer, and carries on.`],
+ [`--drop`,`For work dropped, superseded, or closed as not planned: no merge gate, a Decision with the reason, and a closeout saying why and where the work went. An epic's row becomes dropped.`],
+ [`Writes`,`{out/comment-closeout.md}. For a story, its row in the epic becomes done and the folder stays where it is. Anything else moves to {tickets/archive/2026/}.`],
+ [`Thread`,`Asks once to post the closeout comment.`],
+ [`Lessons`,`Offers up to three, from Deviations and notes.md. Saves them to memory only if you say yes.`],
+ [`Next`,`For a story: the epic's next story, in a fresh session. Otherwise {/t:status}, the board.`]]},
+archive:{t:`tickets/archive/`,m:1,r:[[`Holds`,`Closed tickets and closed epics, by year: {tickets/archive/2026/512-<slug>/}. They no longer show on the board.`]]},
+erow:{t:`epic › Stories`,r:[[`Then`,`The board works out the epic's next story again: the first open one whose after-stories are all done. Once every row is done, {/t:close 500} closes the epic.`]]},
+revise:{t:`/t:revise`,m:1,s:`/t:revise <id> [what changed]`,r:[
+ [`When`,`The direction changed: in this session, on the issue (an edited description, someone else's comment), or in plan.md since its review. The signals, the build prompt, {/t:status}, validate's Settle prompt, {/t:plan} and {/t:init} point here, and a hook catches analysis.md or plan.md edited outside it. You run it: it's never started for you.`],
+ [`Does`,`Snapshots analysis.md and plan.md to {ref/plan-r1.md} and so on, then updates them in place, with a Decision per change and the Steps and scenarios it touches. A full ticket whose plan changed gets reviewed again, two rounds at most.`],
+ [`Splits`,`Parts that now ship apart: it stops, Next {/t:init 512 --epic}. A lite ticket that needs a contract change or a second repo: lane full, Next {/t:plan 512}.`],
+ [`Thread`,`Picks how the issue hears about it. Small and nobody acted on it: edit the comment in place. Small but maybe acted on: a short update that supersedes it in part. Major, a separate focus, new findings, or progress after a while: a new comment. Asks once, then posts.`],
+ [`Next`,`By step, as usual.`]]},
+status:{t:`/t:status`,m:1,s:`/t:status [id | --program <label>]`,r:[
+ [`No id`,`Shows the board: every ticket with its step and Next. An epic shows its open stories and its next one. A ticket untouched for 14 days is marked stale.`],
+ [`With an id`,`Ticks Steps from git and writes drift to Deviations. For an epic, it adds any missing sub-issues to Stories. It sets {step: build} once a Step lands. Reports in 15 lines at most: progress, drift, blockers, Next.`],
+ [`Drift`,`Drift that changes the approach or scope makes Next {/t:revise 512}.`],
+ [`Signals`,`Reads GitHub, git and the ticket's files for what changed since the ticket last looked, each with its command, and puts the first one ahead of the step. The board does the same for every ticket in one GitHub call.`],
+ [`When`,`Any time, and whenever you're lost.`]]},
+comment:{t:`/t:comment`,m:1,s:`/t:comment <id> <analysis | plan | update | findings | signoff | status | closeout> [focus]`,r:[
+ [`Kinds`,`Analysis, plan and update have full templates. Findings, signoff, status and closeout are short. A change of direction belongs in {/t:revise}, which updates the docs too; comment says so.`],
+ [`Writes`,`{out/comment-<kind>.md} (an update: {out/comment-update-r2.md}), shaped by that kind's template, then asks once to post it.`],
+ [`signoff`,`The options, a pick, and what it blocks. Then: "Paste the reply here and I'll record it as Decisions".`],
+ [`When`,`Any time.`]]}
+};
+const W={
+lite:[
+ ['issue',`Issue #512: one repo, a known fix, no contract change.`],
+ ['init',`{/t:init 512} picks lite and writes ticket.md, Steps and Validation scenarios included. It drafts the Analysis and Plan comments and asks once to post them.`],
+ ['lite',`No analysis, plan or review: the Steps are the plan. Next is the build prompt, in a fresh session.`],
+ ['build',`You and Claude build in a normal session and tick each Step as it lands. If you forget, {/t:status 512} ticks them from git.`],
+ ['validate',`In a fresh session, {/t:validate 512} runs each scenario and saves the raw output under runs/.`],
+ ['pr',`{/t:pr 512} writes the PR body, walkthrough included, and on your yes pushes the branch and opens the PR. It adds an attention block only when something needs one.`],
+ ['merge',`The PR's URL is already in ticket.md › Repos. You get it reviewed and merge it.`],
+ ['close',`{/t:close 512} checks the PR is merged, drafts the closeout comment, asks once to post it, and offers lessons.`],
+ ['archive',`The folder moves to tickets/archive/2026/ and leaves the board.`]],
+full:[
+ ['issue',`Issue #512 spans two repos and changes an API contract.`],
+ ['init',`{/t:init 512} picks full. It writes ticket.md and analysis.md (current state as arrow chains, root cause, options, scope), drafts the Analysis comment and asks once to post it. No Steps yet.`],
+ ['plan',`{/t:plan 512} first asks the open questions that change the approach. Then it writes plan.md and the Steps and scenarios in ticket.md, and drafts the Plan comment, linking the Analysis.`],
+ ['rev',`A cold reviewer reads the plan against the code, and a hook records each verdict in review.md. NEEDS REVISION earns one more round, never a third.`],
+ ['build',`In a fresh session, build from the Steps and tick each one as it lands. Anything done differently goes into Deviations; a change of approach goes through {/t:revise 512}, which posts an Update.`],
+ ['validate',`In a fresh session, every scenario runs from scratch. A failure becomes a finding plus a Fix or Settle prompt, never a code change here.`],
+ ['pr',`One body per repo. Exactly one says Closes #512; the others say Part of #512. Every body carries the same attention list. On your yes it opens both PRs and links them to each other.`],
+ ['merge',`You get them reviewed and merge them, in the order the bodies give.`],
+ ['close',`{/t:close 512} asks GitHub whether every PR is merged. If a sign-off is still pending, it asks you how it was settled.`],
+ ['archive',`The folder is archived under tickets/archive/2026/.`]],
+epic:[
+ ['issue',`Issue #500 has three parts, each with its own PRs and order.`],
+ ['init',`{/t:init 500} picks epic.`],
+ ['epic',`It writes the Breakdown and the Stories table, drafts each new story as a sub-issue in out/, and asks once before creating them on GitHub. The Analysis and Plan comments (with Stories in place of Steps) go on the epic's issue.`],
+ ['story',`Each story starts in a fresh session, as a ticket of its own inside the epic's folder.`],
+ ['init',`{/t:init 500/s2}, or the sub-issue number, triages the story as lite or full. From here it follows that lane, bound by the epic's Decisions.`],
+ ['build',`The story is built like any other ticket,`],
+ ['validate',`validated,`],
+ ['pr',`and gets its own PRs, opened on your yes.`],
+ ['merge',`You merge them.`],
+ ['close',`{/t:close 500/s2} sets the story's row in the epic to done. Its folder stays inside the epic.`],
+ ['erow',`The board picks the epic's next story: the first open one whose after-stories are done. Once every row is done, {/t:close 500} closes the epic.`],
+ ['story',`On to the next story, in a fresh session.`]]
+};
+const nodes=[...svg.querySelectorAll('.n')];
+let lane='full',step=1;
+const seq=()=>W[lane==='all'?'full':lane];
+function show(id){
+ const d=N[id];if(!d)return;
+ nodes.forEach(g=>g.classList.toggle('sel',g.dataset.k===id));
+ panel.innerHTML=`<h3${d.m?' class="m"':''}>${esc(d.t)}</h3>${d.s?`<p class="sig">${esc(d.s)}</p>`:''}<dl>${d.r.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${fmt(b)}</dd>`).join('')}</dl>`;
+}
+function walk(dx){
+ const s=seq();step=Math.max(0,Math.min(s.length-1,step+dx));
+ const [id,c]=s[step];
+ cnt.textContent=`${step+1} / ${s.length}`;cap.innerHTML=fmt(c);
+ prev.disabled=step===0;next.disabled=step===s.length-1;show(id);
+}
+function setLane(l){
+ lane=l;
+ document.querySelectorAll('#lanes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===l)));
+ svg.querySelectorAll('[data-l]').forEach(el=>{
+  const on=l==='all'||el.dataset.l.split(' ').includes(l),neu=(el.dataset.n||'').split(' ').includes(l);
+  el.classList.toggle('on',on&&l!=='all');el.classList.toggle('dim',!on&&!neu);
+ });
+ const eg=$('#edges');eg.querySelectorAll('.e.on').forEach(p=>eg.appendChild(p));
+}
+function pick(id,scroll){
+ const i=seq().findIndex(([k])=>k===id);
+ if(i>=0){step=i;walk(0)}else show(id);
+ if(scroll&&innerWidth<1180)panel.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+document.querySelectorAll('#lanes button').forEach(b=>b.addEventListener('click',()=>{setLane(b.dataset.v);step=1;walk(0)}));
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.k,true)));
+nodes.forEach(g=>{
+ g.addEventListener('click',()=>pick(g.dataset.k,true));
+ g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.k,false)}});
+});
+prev.addEventListener('click',()=>walk(-1));
+next.addEventListener('click',()=>walk(1));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key==='ArrowRight')walk(1);else if(e.key==='ArrowLeft')walk(-1);
+});
+setLane('full');walk(0);
+}
+</script>
+</body>
+</html>
