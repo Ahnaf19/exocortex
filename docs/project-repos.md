@@ -73,5 +73,5 @@ docs/
 
 - The issue number ties a branch, its files and its PR together (`Closes #N`).
 - Every doc exo's skills generate starts with frontmatter: `issue`, `session`, `status`, `date`.
-- Two hooks go in `plugins/t/hooks/hooks.json`: a PostToolUse hook on Write and Edit that appends `date | session_id | issue | path` to `docs/INDEX.md`, and a SessionStart hook that adds `docs/NOW.md` as context.
+- Two hooks go in a plugin of their own, `docs` (`plugins/docs/hooks/hooks.json`), installed at local scope in the repos that want them: a PostToolUse hook on Write and Edit that appends `date | session_id | issue | path` to `docs/INDEX.md`, and a SessionStart hook that adds `docs/NOW.md` as context. They stay out of t, which is generic and shared with the team, and out of core, which is on in every repo.
 - The layout adapts to where t and Matt's skills already write, not the other way round. t keeps its files in `tickets/`, outside `docs/`. How t and his skills split the work is in `docs/external.md`.
