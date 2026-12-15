@@ -1,7 +1,7 @@
 {
   "name": "t",
   "displayName": "t: the ticket flow",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "GitHub issue → triage → reviewed plan → build → validate → PR → close. Files carry the state between sessions; every GitHub write waits for the user's yes.",
   "author": { "name": "Ahnaf Tanjid" },
   "license": "MIT",
