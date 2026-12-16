@@ -18,7 +18,7 @@ set -u
 lib=''; [ "${BASH_SOURCE[0]}" != "$0" ] && lib=1  # sourced by gh-write.sh: build the context, then return
 
 at='' want_rules='' want_github='' want_profile='' want_issue='' want_git='' want_prs='' want_subs='' want_sig=''
-tpls='' kindtpl='' lint='' setup='' hook='' post='' edit='' sup='' part='' openpr='' draft='' ready='' subissue=''
+tpls='' kindtpl='' lint='' setup='' hook='' post='' edit='' sup='' part='' openpr='' draft='' ready='' subissue='' dryrun=''
 while [ $# -gt 0 ]; do
   case "$1" in
     --at) shift; at=${1:-} ;;
@@ -28,6 +28,7 @@ while [ $# -gt 0 ]; do
     --lint) lint=1 ;; --setup) setup=1 ;; --hook) shift; hook=${1:-} ;;
     --post) shift; post=${1:-} ;; --edit) shift; edit=${1:-} ;; --supersedes) shift; sup=${1:-} ;; --part) part=1 ;;
     --open-pr) shift; openpr=${1:-} ;; --draft) draft=1 ;; --ready) ready=1 ;; --subissue) shift; subissue=${1:-} ;;
+    --dry) dryrun=1 ;;
     --) shift; break ;;
   esac
   shift
@@ -154,9 +155,11 @@ elif [ -n "$num" ]; then
 fi
 
 repos_rows() { # path|branch|worktree|pr for each row of a ticket.md's ## Repos table
+  # A placeholder (— – -) in branch, worktree or PR means none, as an empty cell does (pr_row and signals read the same)
   awk -F'|' '/^## / { inr = ($0 ~ /^## Repos/); next }
     inr && /^\|/ { for (i = 2; i <= 5; i++) gsub(/^[ \t`]+|[ \t`]+$/, "", $i)
       if (tolower($2) == "path" || $2 ~ /^[ :-]*$/) next
+      for (i = 3; i <= 5; i++) if ($i == "—" || $i == "–" || $i == "-") $i = ""
       print $2 "|" $3 "|" $4 "|" $5 }' "$1"
 }
 abs_of() { case "$1" in /*) echo "$1" ;; .|'') echo "$top" ;; *) echo "$top/${1#./}" ;; esac; }
@@ -245,6 +248,9 @@ def table(p, name):  # lines, lowercased header, [(line index, raw cells, clean 
             pad = [""] * (len(head) - len(raw)); rows.append((i, raw + pad, clean + pad))
     return ls, head, rows
 def norm(p): return os.path.normpath(p) if p else "."
+def cell(c, k):  # a placeholder (— – -) in branch, worktree or PR means none, as in repos_rows
+    v = c[head.index(k)] if k in head else ""
+    return "" if k != "path" and v in ("—", "–", "-") else v
 ls, head, rows = table(tfile, "Repos")
 if "path" not in head: sys.exit(0)
 P = head.index("path")
@@ -254,7 +260,7 @@ if mode == "find":
     for _, _, c in rows:
         p = norm(c[P])
         if p in want or os.path.basename(os.path.abspath(os.path.join(top, p))) == key:
-            print("|".join(c[head.index(k)] if k in head else "" for k in ("path", "branch", "worktree", "pr"))); break
+            print("|".join(cell(c, k) for k in ("path", "branch", "worktree", "pr"))); break
 elif "pr" in head:
     for i, raw, c in rows:
         if norm(c[P]) == norm(key):
@@ -727,6 +733,8 @@ def table(lines, keyed=False):
     if keyed: return [dict(zip([h.lower() for h in rs[0]], r)) for r in rs[1:]] if rs else []
     return [r + [""] * 5 for r in rs[1:]]
 def norm(p): return os.path.normpath(p.strip() or ".")
+def repos(text):  # Repos rows; a placeholder (— – -) in branch, worktree or PR means none, as in repos_rows
+    return [r[:1] + ["" if c in ("—", "–", "-") else c for c in r[1:4]] + r[4:] for r in table(section(text, "Repos"))]
 prof_rows = table(section(read(profile), "Repos"), keyed=True)
 def base_of(g):  # as base_of() in the shell
     rel = os.path.relpath(g, top)
@@ -754,7 +762,7 @@ for d in dirs:
     st = os.stat(d)
     T.append(dict(dir=d, id=f.get("id", ""), step=f.get("step", ""), lane=f.get("lane", ""), updated=f.get("updated", ""),
                   seen=iso(f.get("seen", "")) or getattr(st, "st_birthtime", 0) or st.st_mtime,
-                  repos=table(section(text, "Repos")), thread=table(section(text, "Thread")), stories=table(section(text, "Stories")),
+                  repos=repos(text), thread=table(section(text, "Thread")), stories=table(section(text, "Stories")),
                   decisions="\n".join(section(text, "Decisions")), sig=[], also=[], info=[]))
 
 for t in T:  # local: the ticket's files and git

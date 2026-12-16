@@ -11,7 +11,7 @@
 #             lint, push the repo's ticket branch, open its PR (or update the one in ticket.md › Repos), record the URL.
 #             A new PR opens ready unless --draft. An update keeps its draft state unless --draft or --ready says otherwise.
 #   Each records what it wrote in ticket.md and sets its updated: line.
-#   T_DRY=1: print the git push and gh calls instead of making them, and change no file.
+#   --dry, or T_DRY=1: print the git push and gh calls instead of making them, and change no file.
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/ticket.sh"  # the context: top, profile, github, the ticket folder ($dir), lint_files, pr_row
 
@@ -19,7 +19,7 @@ set -u
 verb=POSTED; [ -n "$subissue" ] && verb=CREATED; [ -n "$openpr" ] && verb=OPENED
 [ -n "$dir" ] && [ -f "$dir/ticket.md" ] || { echo "NOT $verb: no ticket folder for ${ref:-(no ref: -- <id>)}"; exit 0; }
 [ -n "$gh_repo" ] || { echo "NOT $verb: $(no_repo)"; exit 0; }
-R="$gh_host/$gh_repo" today=$(date +%Y-%m-%d) dry=${T_DRY:-}
+R="$gh_host/$gh_repo" today=$(date +%Y-%m-%d) dry=${T_DRY:-}$dryrun
 err=$(mktemp) body=$(mktemp); trap 'rm -f "$err" "$body"' EXIT
 
 out_file() { # out_file <name>: its full path, only for a .md file in this ticket's out/ folder

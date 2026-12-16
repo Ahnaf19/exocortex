@@ -17,7 +17,7 @@ seen:            # UTC, when the ticket last read the issue: init writes the now
 ## Repos
 | path | branch | worktree | PR |
 |---|---|---|---|
-<!-- one row per git repo the work changes (a monorepo is one row): path and worktree from the top repo's root, . for the top; branch: the ticket branch, never the base; PR as a full URL -->
+<!-- one row per git repo the work changes (a monorepo is one row): path and worktree from the top repo's root, . for the top; branch: the ticket branch, never the base; PR as a full URL; leave worktree and PR blank when there is none -->
 
 ## Thread
 <!-- issue comments, newest last; the post script adds rows and notes -->
