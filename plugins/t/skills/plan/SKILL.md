@@ -20,6 +20,7 @@ plan.md: the reasoning, from the template. ticket.md › Steps and › Validatio
 
 ## 4. Review
 Run the `t:reviewer` agent, giving it the ticket folder's path. It may run in the background: wait for its result before going on. A hook records each reply in review.md, word for word, as the next round of this run; read the verdict there and act on it. Never write review.md or message the reviewer: each round is a fresh one.
+- APPROVED → the plan is final: don't edit plan.md again. Its minor items stay in review.md for the build. An edit now needs another round.
 - Round 1 NEEDS REVISION → fix every Critical item you can, then run round 2.
 - Round 2 NEEDS REVISION → change nothing more. Show the user the open Critical items from review.md: they build as is, or settle them with /t:revise <id>.
 

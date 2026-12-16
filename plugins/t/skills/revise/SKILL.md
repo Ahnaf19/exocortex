@@ -24,7 +24,7 @@ An epic: analysis.md › Breakdown and ticket.md › Stories (add, drop with a r
 The change splits the work into deliverables that ship separately → stop; Next: /t:init <id> --epic. A lite ticket that now needs a contract change or a second repo → set `lane: full`; Next: /t:plan <id>. A story's change that touches its epic's Decisions or Breakdown → Next: /t:revise <epic id>. The work is dropped → Next: /t:close <id> --drop "<why>".
 
 ## 4. Review
-A full ticket whose plan.md changed, in this run or since its last review (## Signals): run the `t:reviewer` agent on the ticket folder and wait for its result. A hook records each reply in review.md under this run's heading; act on it as /t:plan does, two rounds at most.
+A full ticket whose plan.md changed, in this run or since its last review (## Signals): run the `t:reviewer` agent on the ticket folder and wait for its result. A hook records each reply in review.md under this run's heading; act on it as /t:plan does, two rounds at most. Rounds count per run, so this run's first is Round 1 again: in chat, call it "the revise review", round 1 or 2, never a count carried on from /t:plan.
 
 ## 5. Thread
 From ticket.md › Thread, pick the mode by GitHub rules › Posting, and draft:

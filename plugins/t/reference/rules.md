@@ -45,7 +45,7 @@ End every run with `Next: <command, or a prompt in quotes>`, plus `(fresh sessio
    - init → /t:plan <id> (full) · the build prompt, fresh session (lite)
    - plan → the build prompt (fresh session)
    - build → "Build step <n> of #<id>: <step>" for the first unticked step; all ticked → /t:validate <id> (fresh session)
-   - validate → /t:pr <id>
+   - validate → /t:pr <id>; but uncommitted changes to the ticket's work under ## Git → "Commit the changes in <path> (yours to do), then run /t:validate <id>": a PR carries only what is committed
    - pr → /t:close <id> once every PR is merged; till then /t:status <id> picks up a merge or a review. PRs not opened yet → /t:pr <id>
    - stories (an epic) → the `next:` its `epic:` line prints
 

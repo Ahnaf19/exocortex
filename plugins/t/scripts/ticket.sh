@@ -18,7 +18,7 @@ set -u
 lib=''; [ "${BASH_SOURCE[0]}" != "$0" ] && lib=1  # sourced by gh-write.sh: build the context, then return
 
 at='' want_rules='' want_github='' want_profile='' want_issue='' want_git='' want_prs='' want_subs='' want_sig=''
-tpls='' kindtpl='' lint='' setup='' hook='' post='' edit='' sup='' part='' openpr='' draft='' subissue=''
+tpls='' kindtpl='' lint='' setup='' hook='' post='' edit='' sup='' part='' openpr='' draft='' ready='' subissue=''
 while [ $# -gt 0 ]; do
   case "$1" in
     --at) shift; at=${1:-} ;;
@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
     --tpl) shift; tpls="$tpls ${1:-}" ;; --kind-tpl) kindtpl=1 ;;
     --lint) lint=1 ;; --setup) setup=1 ;; --hook) shift; hook=${1:-} ;;
     --post) shift; post=${1:-} ;; --edit) shift; edit=${1:-} ;; --supersedes) shift; sup=${1:-} ;; --part) part=1 ;;
-    --open-pr) shift; openpr=${1:-} ;; --draft) draft=1 ;; --subissue) shift; subissue=${1:-} ;;
+    --open-pr) shift; openpr=${1:-} ;; --draft) draft=1 ;; --ready) ready=1 ;; --subissue) shift; subissue=${1:-} ;;
     --) shift; break ;;
   esac
   shift
@@ -37,6 +37,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --program) shift; program="${1:-}" ;;
     --*) ;;
+    '$'[0-9]) ;;  # a skill's $0 or $1 that got no argument arrives as literal text
     *) if [ -z "$ref" ]; then ref="$1"; elif [ -z "$kind" ]; then kind="$1"; fi ;;
   esac
   shift
@@ -50,7 +51,8 @@ hin='' hcwd=''
 if [ -n "$hook" ]; then # most hook events concern no ticket: leave before any git call
   hin=$(cat)
   case "$hook" in
-    pre) printf '%s' "$hin" | grep -qiE '"tool_name": ?"SendMessage"|"subagent_type": ?"[^"]*reviewer"|/review\.md"' || exit 0 ;;
+    pre) printf '%s' "$hin" | grep -qiE '"tool_name": ?"SendMessage"|"subagent_type": ?"[^"]*reviewer"|/review\.md"' ||
+         { printf '%s' "$hin" | grep -q 'gh-write\.sh' && printf '%s' "$hin" | grep -qE '"permission_mode": ?"auto"'; } || exit 0 ;;
     stop) tr=$(printf '%s' "$hin" | sed -n 's/.*"transcript_path": *"\([^"]*\)".*/\1/p')
           [ -f "$tr" ] && grep -qE '<command-name>/t:|"skill": ?"t:|(analysis|plan)\.md' "$tr" || exit 0 ;;
     subagent) printf '%s' "$hin" | grep -qiE '"agent_type": ?"[^"]*reviewer"' || exit 0 ;;
@@ -210,10 +212,12 @@ def ignored(paths):
 ign = ignored([p for _, _, p, _, hard in found if not hard] + [rel + "/x"])
 shared = git and not rel.startswith("..") and rel + "/x" not in ign  # a tracked ticket folder: repo paths into it resolve on GitHub
 def exists(p): return any(os.path.exists(os.path.join(r, p)) for r in [top] + roots)
+def mine(p):  # a path under the user's home; ~/.<name> (~/.aws/config, ~/.bash_history) means the same on every machine
+    return p.startswith("~/") and not re.match(r"~/\.[^./]", p)
 bad = {}
 for f, i, p, line, hard in found:
     under = p == rel or p.startswith(rel + "/")
-    if (hard or p in (top, tdir, home + "/") or p.startswith(("~/", "../", "/")) or p.lower() in docs
+    if (hard or p in (top, tdir, home + "/") or mine(p) or p.startswith(("../", "/")) or p.lower() in docs
             or (re.match(r"(runs|ref|out)/", p) and not exists(p)) or (under and not shared) or p.lstrip("/") in ign):
         bad.setdefault((f, i, line), []).append(p)
 for (f, i, line), ps in bad.items():
@@ -257,6 +261,13 @@ elif "pr" in head:
             raw[head.index("pr")] = sys.argv[6]; ls[i] = "| " + " | ".join(raw) + " |"
             open(tfile, "w").write("\n".join(ls)); break
 PY
+}
+bump() { # bump <ticket.md>: updated: = now, local time, as the now: line prints it
+  local v; v=$(date '+%Y-%m-%d %H%M')
+  awk -v v="$v" 'NR == 1 { fm = ($0 == "---"); print; next }
+    fm && $0 == "---" { if (!done) print "updated: " v; fm = 0; print; next }
+    fm && /^updated:/ { print "updated: " v; done = 1; next }
+    { print }' "$1" > "$1.t" && mv "$1.t" "$1"
 }
 
 [ -n "$lib" ] && return 0
@@ -431,6 +442,7 @@ def sweep(seg, results, tr, d):
     for tid in launches(seg):
         r = results.get(tid) if isinstance(results.get(tid), dict) else {}
         aid = str(r.get("agentId") or "")
+        if aid and "<!-- agent %s -->" % aid in read(os.path.join(d, "review.md")): continue  # recorded already: finished
         if r.get("status") == "completed" and not r.get("isAsync"): record(d, seg, aid or tid, text_of(r.get("content"))); continue
         if not aid or not sub: running += tid not in results; continue
         done, text = report(os.path.join(sub, "agent-%s.jsonl" % aid))
@@ -452,13 +464,19 @@ def check(seg, d, results, tr, last):
                 running = sweep(seg, results, tr, d)
                 rs = rounds(d, seg["uid"])
                 wait = " A t:reviewer round is still running: wait for its result, then go on." if running else ""
+                changed = not running and mt(plan) > mt(rev) + 1  # plan.md edited after this run's last recorded round
                 if not rs:
                     miss += " plan.md was written or changed (in this run, or since its last review) and has no review round in this run." + \
                             (wait or " Run the t:reviewer agent on %s, wait for its result, then act on review.md." % d)
                 elif rs[0] == "NEEDS REVISION" and len(rs) < 2:
                     miss += " Round 1 said NEEDS REVISION: fix its Critical items, then run round 2." + wait
-                elif len(rs) >= 2 and rs[1] == "NEEDS REVISION" and "critical" not in (last or "").lower():
+                elif changed and len(rs) < 2:
+                    miss += " plan.md changed after Round 1 said APPROVED, so this version is unreviewed. An approved plan is final: its minor items " \
+                            "stay in review.md for the build. Run round 2 on the changed plan, wait for its result, then act on it."
+                if len(rs) >= 2 and rs[1] == "NEEDS REVISION" and "critical" not in (last or "").lower():
                     miss += " Round 2 said NEEDS REVISION: show the user its open Critical items from review.md, and ask: build as is, or settle them with /t:revise."
+                if changed and len(rs) >= 2 and "unreviewed" not in (last or "").lower():
+                    miss += " plan.md changed after round 2, the last this run may have: tell the user in one line that the plan has unreviewed changes since round 2."
             if re.search(r"(?m)^## (Steps|Validation)", read(plan)): miss += " plan.md has a Steps or Validation section: they belong in ticket.md only."
             if not re.search(r"(?ms)^## Steps\s*\n(?:(?!^## ).)*?^- \[[ xX]\]", ticket):
                 miss += " ticket.md › Steps has no '- [ ]' checkbox lines (one per step; /t:status ticks them)."
@@ -490,6 +508,14 @@ if mode == "pre":
         p = absolute(str(ti.get("file_path") or ""))
         if os.path.basename(p) == "review.md" and p.startswith(tickets + os.sep):
             deny("review.md is the reviewer's record: a hook writes each verdict into it, word for word. Don't edit it.")
+    elif tn == "Bash":  # auto mode: a GitHub write goes to the user's prompt, not the classifier
+        c = str(ti.get("command", ""))
+        w = re.findall(r"--(post|subissue|open-pr)\b", c) if "gh-write.sh" in c else []
+        if H.get("permission_mode") == "auto" and w:
+            what = {"post": "post an issue comment", "subissue": "create a sub-issue", "open-pr": "push and open or update a PR"}
+            say({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason":
+                 "t: a GitHub write (%s). Auto mode leaves these to you: approve it only if you said yes to it in the chat."
+                 % ", ".join(dict.fromkeys(what[x] for x in w))}})
     elif tn == "SendMessage":
         try: meta = json.load(open(tr[:-6] + "/subagents/agent-%s.meta.json" % str(ti.get("to", ""))))
         except Exception: meta = {}
@@ -597,6 +623,8 @@ templates() {
   for t in $tpls; do echo "## Template: $t.md"; cat "$here/templates/$t.md"; echo; done
   if [ -n "$kindtpl" ] && [ -f "$here/templates/comment-$kind.md" ]; then
     echo "## Template: comment-$kind.md"; cat "$here/templates/comment-$kind.md"; echo; fi
+  if [ -n "$kindtpl" ] && [ -z "$kind" ]; then
+    echo "## Comment kind: none given. Ask the user which: analysis, plan, update, findings, signoff, status or closeout."; fi
 }
 trap templates EXIT
 q() { printf '"%s"' "$1"; }
@@ -772,7 +800,7 @@ for t in T:  # local: the ticket's files and git
         if k and not any(day >= time.strftime("%Y-%m-%d", time.localtime(mt(os.path.join(out, f)))) for day in kinds.get(k.group(1), [])):
             t["info"].append("out/%s is drafted, and not posted since its last change" % f)
     try:
-        idle = (time.time() - datetime.strptime(t["updated"], "%Y-%m-%d").timestamp()) / 86400
+        idle = (time.time() - datetime.strptime(t["updated"][:10], "%Y-%m-%d").timestamp()) / 86400  # yyyy-mm-dd[ hhmm]
         if idle > 14 and t["step"] != "closed": t["info"].append("untouched for %d days" % idle)
     except ValueError: pass
 

@@ -69,19 +69,20 @@ Split on who starts it. Claude suggests a command in every Next and never starts
 - **[/t:revise](skills/revise/SKILL.md)** `<id> [what changed]`: fold a change into the analysis, plan, Steps and scenarios (old versions kept in ref/), re-review a changed plan, draft the Update comment.
 - **[/t:status](skills/status/SKILL.md)** `[id]`: tick Steps from git, log drift, show signals and Next. No id: the board.
 - **[/t:validate](skills/validate/SKILL.md)** `<id> [S1 …]`: run the scenarios, bringing up what they need first; evidence in runs/.
-- **[/t:pr](skills/pr/SKILL.md)** `<id> [--repo <path>] [--short]`: one PR body per repo from [templates/pr.md](templates/pr.md), walkthrough included (`--short`: the gist and anything that blocks a merge); after the user's yes, pushes the branches and opens or updates the PRs.
+- **[/t:pr](skills/pr/SKILL.md)** `<id> [--repo <path>] [--short]`: one PR body per repo from [templates/pr.md](templates/pr.md), walkthrough included (`--short`: the gist and anything that blocks a merge); after the user's yes, pushes the branches and opens or updates the PRs, ready or draft as the user answers.
 - **[/t:comment](skills/comment/SKILL.md)** `<id> <kind>`: an issue comment: analysis, plan, update, findings, signoff, status or closeout.
 - **[/t:close](skills/close/SKILL.md)** `<id> [--drop "<why>"]`: once every PR is merged (or the work is dropped): closeout comment, roll up to the epic, archive.
 
 **Claude runs, inside a command**
 - **[t:reviewer](agents/reviewer.md)**: Sonnet, read-only. Cold-reads the plan against the code and returns APPROVED or NEEDS REVISION. Launched by `/t:plan` and `/t:revise`; it may run in the background.
 - **[ticket.sh](scripts/ticket.sh)**: loads each command's context before Claude starts (rules, profile, ticket, issue, git, signals, templates). It reads GitHub and never writes to it.
-- **[gh-write.sh](scripts/gh-write.sh)**: every GitHub write (comments, sub-issues, pushes and PRs), run only after the user says yes in chat. No skill pre-approves it, so Claude Code also asks before each run. It checks the text first and sends nothing that names a local path or holds a secret.
+- **[gh-write.sh](scripts/gh-write.sh)**: every GitHub write (comments, sub-issues, pushes and PRs), run only after the user says yes in chat. No skill pre-approves it, so Claude Code also asks before each run, in auto mode too. It checks the text first and sends nothing that names a local path or holds a secret.
 
 **Runs by itself** ([hooks/hooks.json](hooks/hooks.json), in every session; each leaves at once unless a ticket is involved)
 - Each reviewer verdict goes into review.md word for word, whether the reviewer ran in the foreground or the background. Two rounds per run at most; review.md takes no other edits.
 - `/t:plan` and `/t:revise` can't print their Next with an unreviewed plan or a missing step: Claude is sent back once to finish. `/t:revise` then marks the issue as read.
 - A ticket's analysis.md or plan.md edited outside init, plan or revise → Claude says so and suggests `/t:revise`.
+- In auto mode, each gh-write.sh write goes to the user's permission prompt, not to auto mode's classifier.
 
 ## Files
 Everything is written in the repo Claude starts from (the superproject, with submodules), plus GitHub:

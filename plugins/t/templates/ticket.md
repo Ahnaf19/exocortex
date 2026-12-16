@@ -5,7 +5,7 @@ lane:            # lite | full | epic
 step: init       # last stage finished: init | plan | build | validate | pr | closed; an epic: init | stories | closed
 parent:          # epic id, stories only
 program:         # optional label to group tickets on the board, e.g. q3-launch
-updated:
+updated:         # local time of the last change, as the now: line prints it: yyyy-mm-dd hhmm
 seen:            # UTC, when the ticket last read the issue: init writes the now: line's UTC time; /t:revise's hook restamps it
 ---
 # #<id> <title>

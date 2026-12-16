@@ -1,9 +1,9 @@
 {
-  "description": "t plugin. Each hook exits at once unless a ticket is involved. PreToolUse: only a hook writes review.md, the reviewer gets no messages, a /t:plan or /t:revise run has at most 2 review rounds. SubagentStop: each t:reviewer verdict goes into review.md word for word. Stop: /t:plan and /t:revise print their Next only once their done criteria hold, and /t:revise then marks the issue read; a ticket's analysis.md or plan.md edited outside init, plan or revise ends with Next: /t:revise.",
+  "description": "t plugin. Each hook exits at once unless a ticket is involved. PreToolUse: only a hook writes review.md, the reviewer gets no messages, a /t:plan or /t:revise run has at most 2 review rounds, and in auto mode each GitHub write through gh-write.sh goes to the user's prompt instead of the classifier. SubagentStop: each t:reviewer verdict goes into review.md word for word. Stop: /t:plan and /t:revise print their Next only once their done criteria hold, and /t:revise then marks the issue read; a ticket's analysis.md or plan.md edited outside init, plan or revise ends with Next: /t:revise.",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Agent|Task|SendMessage|Write|Edit|MultiEdit",
+        "matcher": "Agent|Task|SendMessage|Write|Edit|MultiEdit|Bash",
         "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/ticket.sh --hook pre" }]
       }
     ],

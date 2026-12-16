@@ -8,7 +8,7 @@ allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/scripts/ticket.sh" *)
 Arguments: $ARGUMENTS
 
 ## 1. Setup
-PROFILE MISSING under Context → draft `.claude/ticket-flow.md` from the template there, filled from this repo: submodules or sibling repos, test commands in CLAUDE.md, READMEs and CI config, contract docs. Keep `tickets: tickets` unless the `tickets:` line says that folder holds no ticket (it is the repo's own): then pick another. Show it; write it on the user's OK, and suggest they commit it, so teammates share it.
+PROFILE MISSING under Context → draft `.claude/ticket-flow.md` from the template there, filled from this repo: submodules or sibling repos, test commands in CLAUDE.md, READMEs and CI config, contract docs. Keep `tickets: tickets` unless the `tickets:` line says that folder holds no ticket (it is the repo's own): then pick another. Show the whole file exactly as it will be written, the template's comments included. On the user's OK, write exactly that, adding nothing; a change after the OK is shown again first. Suggest they commit it, so teammates share it.
 
 Then, unless the `tickets:` line shows `git: ignored` or `git: tracked, runs/ ignored`, run `<script> --setup -- <id>` (the `script:` line) and tell the user its `setup:` line in one line.
 

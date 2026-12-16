@@ -18,8 +18,8 @@ Arguments: $ARGUMENTS
 
    `--short`: the title, the gist, the `[!IMPORTANT]` line and the 🚩 block when they have content, and the closing line. Nothing else. Merge-blocking items are never dropped.
 4. Run `<script> --lint -- <id>` (the `script:` line) and fix every line it flags.
-5. Open — ask once: "Push and open N PRs (<owner/repo>: new | update <url>, …), ready or draft?" Name any repo whose ## Git shows uncommitted changes: they won't be in its PR. Only on the user's yes in this session, run per body `<writer> --open-pr out/pr-<repo>.md [--draft] -- <id>` (the `GitHub writes:` line); Claude Code asks to approve each run. It pushes the ticket branch, opens the PR or updates the one in ticket.md › Repos, and records the URL there. A `NOT OPENED` line → fix what it names, then rerun for that repo.
-6. Siblings — more than one PR, without `--short`: fill each body's Related table with the other PRs' URLs and merge order, then run `--open-pr` again for each; it updates them in place.
+5. Open — ask once: "Push and open N PRs (<owner/repo>: new | update <url>, …), ready or draft?" Name any repo whose ## Git shows uncommitted changes: they won't be in its PR. Only on the user's yes in this session, run per body `<writer> --open-pr out/pr-<repo>.md --draft|--ready -- <id>` (the `GitHub writes:` line), the flag being the answer, for a new PR and an update alike; Claude Code asks to approve each run (GitHub rules › Posting). It pushes the ticket branch, opens the PR or updates the one in ticket.md › Repos, and records the URL there. A `NOT OPENED` line → fix what it names, then rerun for that repo.
+6. Siblings — more than one PR, without `--short`: fill each body's Related table with the other PRs' URLs and merge order, then run `--open-pr` again for each, with neither flag; it updates them in place and leaves them ready or draft.
 
 Commits and merges stay the user's: never commit, merge or approve.
 
