@@ -49,7 +49,7 @@ End every run with `Next: <command, or a prompt in quotes>`, plus `(fresh sessio
    - pr → /t:close <id> once every PR is merged; till then /t:status <id> picks up a merge or a review. PRs not opened yet → /t:pr <id>
    - stories (an epic) → the `next:` its `epic:` line prints
 
-The build prompt: "Build #<id> from ticket.md › Steps (design in plan.md), on each Repos row's branch (create it from the base if it's missing); tick steps as they land; log deviations in ticket.md; if the cause, approach, scope or goal changes, stop and suggest /t:revise <id>; once every step is ticked, suggest /t:validate <id> in a fresh session"
+The build prompt, where <design> is plan.md for a full ticket and ticket.md › Decisions for a lite one (it has no plan.md): "Build #<id> from ticket.md › Steps (design in <design>), on each Repos row's branch (create it from the base if it's missing); tick steps as they land; log deviations in ticket.md; if the cause, approach, scope or goal changes, stop and suggest /t:revise <id>; once every step is ticked, suggest /t:validate <id> in a fresh session"
 
 Where a change leads (/t:revise routes on, so it is always the way in):
 - the work now ships in separate parts → /t:revise <id>, then /t:init <id> --epic

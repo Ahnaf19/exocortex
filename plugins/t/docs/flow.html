@@ -536,7 +536,7 @@ story:{t:`each story`,r:[
  [`On the board`,`A started story shows its own step. Its row in the epic stays todo until its close sets it to done.`],
  [`Next`,`{/t:init <sub#>} or {/t:init 500/s2}. For one already started: {/t:status 500/s2}.`]]},
 build:{t:`build`,s:`Not a command: the build prompt, in a fresh session`,r:[
- [`Prompt`,`"Build #512 from ticket.md › Steps (design in plan.md); tick steps as they land; log deviations in ticket.md; if the approach or scope changes, stop and suggest /t:revise 512"`],
+ [`Prompt`,`"Build #512 from ticket.md › Steps (design in plan.md); tick steps as they land; log deviations in ticket.md; if the approach or scope changes, stop and suggest /t:revise 512". A lite ticket has no plan.md, so its prompt says ticket.md › Decisions instead.`],
  [`Is`,`A normal working session. The commits are the user's: the plugin never commits.`],
  [`Tracking`,`Run {/t:status 512} at any point. It ticks Steps from git (a commit or file:line), writes drift to Deviations, and sets {step: build}.`],
  [`Next`,`"Build step 3 of #512: <the step>" for the first open step. Once all are ticked: {/t:validate 512}, in a fresh session.`]]},
