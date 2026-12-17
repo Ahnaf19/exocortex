@@ -4,11 +4,11 @@
 
 Small Claude Code plugins that switch on only where they're needed, so every session loads just what it uses.
 
-| plugin | gives | turned on |
+| plugin | gives | suggested scope |
 |---|---|---|
-| [t](plugins/t/README.md) | a ticket flow: GitHub issue → reviewed plan → PR → close | per repo |
-| [core](plugins/core/README.md) | everyday habits: clean commits, a guide to this setup, a prompt library | every machine |
-| [p](plugins/p/README.md) | prompts reused often, as `/p:<name>` commands (to come) | every machine |
+| [t](plugins/t/README.md) | a ticket flow: GitHub issue → reviewed plan → PR → close | one repo |
+| [core](plugins/core/README.md) | everyday habits: clean commits, a guide to this setup, a prompt library | all repos |
+| [p](plugins/p/README.md) | prompts reused often, as `/p:<name>` commands (to come) | all repos |
 
 > Inspired by [Matt Pocock's skills](https://github.com/mattpocock/skills).
 
@@ -19,6 +19,8 @@ claude plugin marketplace add Ahnaf19/exocortex
 claude plugin install t@exo --scope local       # inside a repo
 claude plugin install core@exo --scope user     # everywhere
 ```
+
+Any plugin installs at any scope: `--scope local` (one repo, only you), `--scope project` (one repo, shared with whoever clones it), or `--scope user` (every repo on the machine).
 
 ## t: the ticket flow
 
