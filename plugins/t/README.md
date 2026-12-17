@@ -1,26 +1,29 @@
 # t: the ticket flow
 
-A Claude Code plugin that takes a GitHub issue to merged PRs. Eight commands; each writes a file the next one reads, so any step can start in a fresh session, and each ends with one `Next:` line that says what to run.
+A Claude Code plugin that takes a GitHub issue to merged PRs, in eight commands.
 
-The user writes the code and the commits. The plugin keeps:
-- **A reviewed plan before code.** A cold reviewer checks the plan against the code; its verdicts are kept word for word.
-- **Evidence before a PR.** Each scenario is run and its output saved; the PR quotes the line that proves it.
-- **The story on the issue.** Analysis, plan, each change of direction and the closeout go on the issue as comments, after the user's yes.
-- **Next in step with what happened.** A changed plan, a new comment on the issue or a late commit turns into the right Next.
+- A cold reviewer checks the plan against the code before anything is built, and its verdicts are kept word for word.
+- Each scenario runs and its output is saved; the PR quotes the line that proves it.
+- The issue thread gets the analysis, the plan, each change of direction and the closeout, after the user's yes.
+- Next follows what happened: a changed plan, a new comment on the issue or a late commit turns into the right command.
+- Any step can start in a fresh session, because each one writes a file the next one reads.
+- The user writes the code and the commits.
 
 ## Install
-1. Add the exo marketplace once per machine with `claude plugin marketplace add Ahnaf19/exocortex-ai`, then run `claude plugin install t@exo --scope local` inside the repo. To try it for one session: `claude --plugin-dir <path to plugins/t>`.
-2. In the repo, `/t:init <issue#>`. The first run drafts `.claude/ticket-flow.md` (the repos, tests, contract docs, how to validate) for the user to confirm. Committing it shares it with the team.
 
-Ticket docs go in `tickets/` at the root of the repo Claude starts from (the superproject, with submodules). Git ignores that folder in the local clone only, unless the profile says `track: yes`. Because it is ignored, `git clean -xfd` deletes it: `tickets: ~/tickets/<repo>` in the profile keeps tickets outside the repo.
+```
+claude plugin marketplace add Ahnaf19/exocortex-ai
+claude plugin install t@exo --scope local        # inside the repo
+```
 
-### Requirements and where it works
-- Claude Code 2.1.337 or later, on macOS or Linux (on Windows, inside WSL); `bash`, `python3`, `git`, and `gh` signed in.
-- GitHub or GitHub Enterprise. One profile reads issues from one repo (profile › github); code can span submodules, sibling repos or a monorepo.
-- From a fork: origin is the user's fork, and PRs go to its `upstream` remote.
-- Skills run a script before Claude starts (`!` commands), so a policy that turns off skill shell commands also turns off this plugin.
+- Then `/t:init <issue#>`. The first run drafts the profile, `.claude/ticket-flow.md`, for the user to confirm; committing it shares it with the team.
+- One session only: `claude --plugin-dir <path to plugins/t>`.
+- Needs Claude Code 2.1.337+ on macOS, Linux or WSL, with bash, python3, git and gh signed in.
+- Works with GitHub and GitHub Enterprise. Code can span submodules, sibling repos or a monorepo; from a fork, PRs go to `upstream`.
+- Skills run a script before Claude starts (`!` commands), so a policy that turns those off turns off t.
 
 ## The flow
+
 ```
 /t:init 512 ── triage ──┬─ lite ─► ticket.md, Steps ──────────────────┐
                         ├─ full ─► + analysis.md                      │
@@ -32,19 +35,57 @@ build: user + Claude, in a fresh session ◄────────────
 any time   /t:status (no id: the board) · /t:revise when the direction changes · /t:comment
 on the issue   Analysis → Plan → Update per revise → Closeout   (posted after the user's yes)
 ```
-The [interactive map](https://ahnaf19.github.io/exocortex-ai/plugins/t/docs/flow.html) ([source](docs/flow.html)) lets a reader pick a lane, step through it, and click any stage for what it reads, writes and gates on.
+
+The [interactive map](https://ahnaf19.github.io/exocortex-ai/plugins/t/docs/flow.html) steps through each lane; click a stage for what it reads, writes and gates on.
+
+<details><summary>The flow map as an image</summary>
 
 ![The flow map: lanes from issue to close](docs/flow.png)
+</details>
 
 ## Lanes
-- **lite**: one repo, a known fix. ticket.md is all the paperwork.
-- **full**: several repos, a contract change, an unknown cause, or open questions. Adds analysis, a plan and its review.
-- **epic**: parts that ship separately. A breakdown and sub-issues; each story is a ticket of its own.
 
-The user owns the ticket. Sign-off is off by default: Claude flags a decision only when it changes a shared contract, departs from someone else's spec, or touches prod, security or confidential data, and the user decides whether it goes for sign-off.
+| lane | when | adds |
+|---|---|---|
+| lite | one repo, a known fix | ticket.md only |
+| full | several repos, a contract change, an unknown cause, or open questions | analysis, a plan and its review |
+| epic | parts that ship separately | a breakdown and sub-issues; each story is a ticket of its own |
+
+- The user owns the ticket. Sign-off is off by default: Claude flags a decision only when it changes a shared contract, departs from someone else's spec, or touches prod, security or confidential data.
+
+## Commands
+
+| command | does |
+|---|---|
+| [/t:init](skills/init/SKILL.md) `<issue#> [--lite\|--full\|--epic]` | reads the issue and the code, picks a lane, writes ticket.md, drafts the Analysis comment; `<epic#>/s<n>` starts a story, `--epic` promotes a started ticket |
+| [/t:plan](skills/plan/SKILL.md) `<id>` | a full ticket's first plan: Steps, scenarios, a cold review, the Plan comment |
+| [/t:revise](skills/revise/SKILL.md) `<id> [what changed]` | folds a change into the docs, re-reviews a changed plan, drafts the Update |
+| [/t:status](skills/status/SKILL.md) `[id]` | ticks Steps from git, shows signals and Next; no id: the board |
+| [/t:validate](skills/validate/SKILL.md) `<id> [S1 …]` | runs the scenarios and saves the evidence |
+| [/t:pr](skills/pr/SKILL.md) `<id> [--repo <path>] [--short]` | one PR body per repo; on the user's yes, pushes and opens or updates the PRs |
+| [/t:comment](skills/comment/SKILL.md) `<id> <kind>` | an issue comment: analysis, plan, update, findings, signoff, status or closeout |
+| [/t:close](skills/close/SKILL.md) `<id> [--drop "<why>"]` | once every PR is merged: closeout, roll up to the epic, archive |
+
+- Claude suggests a command in every Next and never starts one. A ticket changes only when the user asks.
+
+<details><summary>What runs behind the commands</summary>
+
+- [t:reviewer](agents/reviewer.md): Sonnet, read-only. Cold-reads the plan against the code and returns APPROVED or NEEDS REVISION, in the foreground or the background.
+- [ticket.sh](scripts/ticket.sh): loads each command's context before Claude starts (rules, profile, ticket, issue, git, signals, templates). It reads GitHub and never writes to it.
+- [gh-write.sh](scripts/gh-write.sh): every GitHub write (comments, sub-issues, pushes and PRs), run only after the user's yes in chat. No skill pre-approves it, so Claude Code asks too, in auto mode as well. It sends nothing that names a local path or holds a secret.
+- [Hooks](hooks/hooks.json), in every session, leaving at once unless a ticket is involved:
+  - each reviewer verdict goes into review.md word for word, two rounds per run at most;
+  - `/t:plan` and `/t:revise` can't print their Next with an unreviewed plan or a missing step;
+  - a ticket's analysis.md or plan.md edited outside init, plan or revise gets a `/t:revise` suggestion;
+  - in auto mode, each gh-write.sh write goes to the user's permission prompt.
+</details>
 
 ## Next follows what happened
-Next is the first of: what this session changed → what changed elsewhere → a failed scenario → the step.
+
+- Next is the first of: what this session changed, then what changed elsewhere, then a failed scenario, then the step.
+- "Elsewhere" means signals: GitHub, git and the ticket's files, checked each time a command runs.
+
+<details><summary>Every case</summary>
 
 | what happened | Next |
 |---|---|
@@ -57,35 +98,16 @@ Next is the first of: what this session changed → what changed elsewhere → a
 | a PR has changes requested, and nothing committed since · every PR merged | "Address the review on <PR>" · `/t:close <id>` |
 | the work is dropped, or its issue closed as not planned | `/t:close <id> --drop "<why>"` |
 | none of these | by step: init → plan or build → validate → pr → close |
-
-The "elsewhere" rows are signals: the script checks GitHub, git and the ticket's files each time a command runs, and the board shows each ticket's first.
-
-## Reference
-Split on who starts it. Claude suggests a command in every Next and never starts one: the skills load only when the user runs them, and a ticket changes only when the user asks.
-
-**The user runs** (user-invoked)
-- **[/t:init](skills/init/SKILL.md)** `<issue# | url | epic#/s<n>> [--lite|--full|--epic]`: read the issue and the code, pick a lane, write ticket.md (and analysis.md), draft the Analysis comment. `--epic` on a started ticket promotes it.
-- **[/t:plan](skills/plan/SKILL.md)** `<id>`: a full ticket's first plan: plan.md, the Steps and scenarios, a cold review, the Plan comment.
-- **[/t:revise](skills/revise/SKILL.md)** `<id> [what changed]`: fold a change into the analysis, plan, Steps and scenarios (old versions kept in ref/), re-review a changed plan, draft the Update comment.
-- **[/t:status](skills/status/SKILL.md)** `[id]`: tick Steps from git, log drift, show signals and Next. No id: the board.
-- **[/t:validate](skills/validate/SKILL.md)** `<id> [S1 …]`: run the scenarios, bringing up what they need first; evidence in runs/.
-- **[/t:pr](skills/pr/SKILL.md)** `<id> [--repo <path>] [--short]`: one PR body per repo from [templates/pr.md](templates/pr.md), walkthrough included (`--short`: the gist and anything that blocks a merge); after the user's yes, pushes the branches and opens or updates the PRs, ready or draft as the user answers.
-- **[/t:comment](skills/comment/SKILL.md)** `<id> <kind>`: an issue comment: analysis, plan, update, findings, signoff, status or closeout.
-- **[/t:close](skills/close/SKILL.md)** `<id> [--drop "<why>"]`: once every PR is merged (or the work is dropped): closeout comment, roll up to the epic, archive.
-
-**Claude runs, inside a command**
-- **[t:reviewer](agents/reviewer.md)**: Sonnet, read-only. Cold-reads the plan against the code and returns APPROVED or NEEDS REVISION. Launched by `/t:plan` and `/t:revise`; it may run in the background.
-- **[ticket.sh](scripts/ticket.sh)**: loads each command's context before Claude starts (rules, profile, ticket, issue, git, signals, templates). It reads GitHub and never writes to it.
-- **[gh-write.sh](scripts/gh-write.sh)**: every GitHub write (comments, sub-issues, pushes and PRs), run only after the user says yes in chat. No skill pre-approves it, so Claude Code also asks before each run, in auto mode too. It checks the text first and sends nothing that names a local path or holds a secret.
-
-**Runs by itself** ([hooks/hooks.json](hooks/hooks.json), in every session; each leaves at once unless a ticket is involved)
-- Each reviewer verdict goes into review.md word for word, whether the reviewer ran in the foreground or the background. Two rounds per run at most; review.md takes no other edits.
-- `/t:plan` and `/t:revise` can't print their Next with an unreviewed plan or a missing step: Claude is sent back once to finish. `/t:revise` then marks the issue as read.
-- A ticket's analysis.md or plan.md edited outside init, plan or revise → Claude says so and suggests `/t:revise`.
-- In auto mode, each gh-write.sh write goes to the user's permission prompt, not to auto mode's classifier.
+</details>
 
 ## Files
-Everything is written in the repo Claude starts from (the superproject, with submodules), plus GitHub:
+
+- Ticket docs go in `tickets/<id>-<slug>/` at the root of the repo Claude starts from (the superproject, with submodules); `ticket.md` is the spine every command reads first.
+- Git ignores `tickets/` in the local clone, unless the profile says `track: yes`. `git clean -xfd` deletes an ignored folder, so `tickets: ~/tickets/<repo>` in the profile keeps tickets outside the repo.
+- On GitHub, each after the user's yes: issue comments, sub-issues, pushed branches and PRs. Code and commits stay the user's.
+
+<details><summary>The full tree</summary>
+
 ```
 <repo>/
 ├── .claude/ticket-flow.md          the profile: /t:init's first run drafts it, on the user's OK; commit it
@@ -104,15 +126,16 @@ Everything is written in the repo Claude starts from (the superproject, with sub
     ├── 500-<slug>/                 an epic: ticket.md, analysis.md, out/
     │   └── s2-<slug>/              a story: the same shape as 512, one level down
     └── archive/2026/512-<slug>/    /t:close moves a closed ticket here
-
-GitHub, each after the user's yes   issue comments · sub-issues · pushed branches and PRs
 ```
-`ticket.md` is the spine: goal, repos and branches, decisions, open questions, deviations, Steps, scenarios, the issue thread. Every command reads it first. Code and commits are the user's; the plugin writes nothing else, apart from lessons to Claude's memory at close, if the user says yes.
+
+Besides these, the plugin writes only lessons to Claude's memory at close, if the user says yes.
+</details>
 
 ## Adapt it
+
 | to change | edit |
 |---|---|
-| where tickets live and whether git tracks them, the repos, test commands, contract docs, review checks, how validation runs, branch and PR style, who signs off | `.claude/ticket-flow.md` in the repo ([template](templates/profile.md), [example](examples/ticket-flow.md)) |
+| where tickets live, the repos, test commands, contract docs, review checks, how validation runs, branch and PR style, who signs off | `.claude/ticket-flow.md` in the repo ([template](templates/profile.md), [example](examples/ticket-flow.md)) |
 | the shape of PR bodies and issue comments | [templates/](templates/) |
 | lanes, size budgets, what Next suggests | [reference/rules.md](reference/rules.md) |
 | what goes on GitHub, and how it is posted | [reference/github.md](reference/github.md) |
