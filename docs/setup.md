@@ -15,7 +15,7 @@ session   claude --plugin-dir lab/x                          one session, an exp
 Each machine registers `exo` once before installing.
 
 - A machine where the user edits the setup: clone the repo, then `claude plugin marketplace add <path to the clone>`. Sessions read the clone directly, so an edit is live after `/reload-plugins` whatever the plugin's version says, and `git pull` brings in changes pushed from another machine. A half-finished edit is live too, so risky changes go on a branch.
-- A machine that only uses it, a teammate's or anyone else's: `claude plugin marketplace add Ahnaf19/exocortex-ai`, then turn on auto-update for `exo` under `/plugin` → Marketplaces. A plugin's changes reach this machine only when its version goes up (a release, `docs/rules.md`).
+- A machine that only uses it, a teammate's or anyone else's: `claude plugin marketplace add Ahnaf19/exocortex`, then turn on auto-update for `exo` under `/plugin` → Marketplaces. A plugin's changes reach this machine only when its version goes up (a release, `docs/rules.md`).
 - If the clone moves: `claude plugin marketplace remove exo`, which also uninstalls its plugins, then add the new path and install again.
 
 ## Checklists
@@ -25,7 +25,7 @@ Each line says whether it's done once per machine or once per repo, because that
 ```
 new machine (once per machine)
   1  claude installed and signed in; gh auth login, then gh auth setup-git (or an SSH key)
-  2  clone exocortex-ai to a folder that won't move
+  2  clone exocortex to a folder that won't move
      copy dev/ from the old machine into the clone (git ignores it; see docs/rules.md)
   3  claude plugin marketplace add <path to the clone>
   4  claude plugin install core@exo --scope user

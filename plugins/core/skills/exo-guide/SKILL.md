@@ -1,11 +1,11 @@
 ---
 name: exo-guide
-description: Use before changing the exocortex-ai (exo) setup: adding, moving or removing skills, agents, hooks, plugins, prompts, docs or install scopes. Also when the user asks how the setup works or where something belongs.
+description: Use before changing the exocortex (exo) setup: adding, moving or removing skills, agents, hooks, plugins, prompts, docs or install scopes. Also when the user asks how the setup works or where something belongs.
 ---
 
 # exo guide
 
-exocortex-ai is the user's Claude Code setup: a public git repo that is also a plugin marketplace named `exo`.
+exocortex is the user's Claude Code setup: a public git repo that is also a plugin marketplace named `exo`.
 Each folder under `plugins/` is one plugin, a group of skills, agents and hooks with one on/off switch.
 A plugin is turned on per machine (user scope) or per repo (local scope).
 

@@ -1,4 +1,4 @@
-# exocortex-ai
+# exocortex
 
 ![Claude Code plugins](https://img.shields.io/badge/Claude_Code-plugin_marketplace-D97757) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
@@ -15,7 +15,7 @@ Small Claude Code plugins that switch on only where they're needed, so every ses
 ## Quick start
 
 ```
-claude plugin marketplace add Ahnaf19/exocortex-ai
+claude plugin marketplace add Ahnaf19/exocortex
 claude plugin install t@exo --scope local       # inside a repo
 claude plugin install core@exo --scope user     # everywhere
 ```
@@ -34,7 +34,7 @@ issue ─► /t:init ─► /t:plan  ─► build ─► /t:validate ─► /t:p
 - Any step can start in a fresh session, and each run ends with one `Next:` line.
 - Needs Claude Code 2.1.337+, bash, git, python3 and gh (macOS, Linux, WSL).
 
-[README](plugins/t/README.md) · [interactive map](https://ahnaf19.github.io/exocortex-ai/plugins/t/docs/flow.html)
+[README](plugins/t/README.md) · [interactive map](https://ahnaf19.github.io/exocortex/plugins/t/docs/flow.html)
 
 ## core: everyday habits
 
@@ -62,6 +62,6 @@ Docs: [setup and commands](docs/setup.md) · [where things go](docs/rules.md) ·
 
 ## Versions and license
 
-- Each plugin has its own version, and the [releases](https://github.com/Ahnaf19/exocortex-ai/releases) hold the notes.
+- Each plugin has its own version, and the [releases](https://github.com/Ahnaf19/exocortex/releases) hold the notes.
 - A GitHub install updates when a version goes up: turn on auto-update for `exo` under `/plugin` › Marketplaces, or run `claude plugin marketplace update exo`, then `claude plugin update <plugin>@exo`.
 - [MIT](LICENSE). Prompt text keeps its source's terms.

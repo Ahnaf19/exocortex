@@ -12,7 +12,7 @@ A Claude Code plugin that takes a GitHub issue to merged PRs, in eight commands.
 ## Install
 
 ```
-claude plugin marketplace add Ahnaf19/exocortex-ai
+claude plugin marketplace add Ahnaf19/exocortex
 claude plugin install t@exo --scope local        # inside the repo
 ```
 
@@ -36,7 +36,7 @@ any time   /t:status (no id: the board) · /t:revise when the direction changes 
 on the issue   Analysis → Plan → Update per revise → Closeout   (posted after the user's yes)
 ```
 
-The [interactive map](https://ahnaf19.github.io/exocortex-ai/plugins/t/docs/flow.html) steps through each lane; click a stage for what it reads, writes and gates on.
+The [interactive map](https://ahnaf19.github.io/exocortex/plugins/t/docs/flow.html) steps through each lane; click a stage for what it reads, writes and gates on.
 
 <details><summary>The flow map as an image</summary>
 

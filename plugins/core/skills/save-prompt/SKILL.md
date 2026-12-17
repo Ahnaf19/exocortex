@@ -1,6 +1,6 @@
 ---
 name: save-prompt
-description: Save a prompt to the exocortex-ai prompt library, keep it in a job folder, or promote it to a /p skill.
+description: Save a prompt to the exocortex prompt library, keep it in a job folder, or promote it to a /p skill.
 argument-hint: "[keep|promote] <prompt text, inbox item or name> [source url]"
 disable-model-invocation: true
 ---
