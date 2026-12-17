@@ -10,6 +10,8 @@ Small Claude Code plugins that switch on only where they're needed, so every ses
 | [core](plugins/core/README.md) | everyday habits: clean commits, a guide to this setup, a prompt library | every machine |
 | [p](plugins/p/README.md) | prompts reused often, as `/p:<name>` commands (to come) | every machine |
 
+> Inspired by [Matt Pocock's skills](https://github.com/mattpocock/skills).
+
 ## Quick start
 
 ```
