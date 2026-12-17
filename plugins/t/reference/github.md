@@ -13,7 +13,7 @@ Only out/ goes to GitHub, and a GitHub reader can't open your local files: the t
 - Never a secret: no token, key, password or private data, not even in a quoted log line.
 - Gist first: a title line that states the point, then 1–3 bullets. A reader who stops there has it.
 - Then sections: bullets over paragraphs; a table for three or more parallel items; an ASCII view in a `text` block when a shape or flow changes.
-- Alerts, at most three, one or two lines each:
+- Alerts, at most three. An alert holds only its gist: one line, two at most, each a short sentence of about 15 words. The why, the evidence and any detail go right below it, outside the alert. Kinds:
   - `[!IMPORTANT]` a step needed to merge or deploy
   - `[!WARNING]` a change someone will notice
   - `[!CAUTION]` data loss or a security hole if done wrong

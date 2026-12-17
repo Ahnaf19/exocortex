@@ -3,7 +3,7 @@
 - <the gist, 1–3 bullets: what this PR does and what it enables. A reader who stops here knows what merges.>
 
 > [!IMPORTANT]
-> <only when something must happen before or after merge: merge order, a migration, a rebuild, an env var. One line; the commands are under Before you run it.>
+> <only when something must happen before or after merge: merge order, a migration, a rebuild, an env var. The gist in one short line; the commands are under Before you run it.>
 
 ## 🚩 Needs attention before merge
 Merge-blocking: <items, or none>
@@ -45,7 +45,9 @@ after:   A ──▶ C ──▶ B
 | S1 | <scenario> | ✅ `<the output line that proves it>` |
 
 > [!NOTE]
-> Not verified: <what wasn't exercised, and why>
+> Not verified: <what wasn't exercised, in a few words>
+
+<why, and what would show it: plain text below the alert>
 
 ## Related
 <!-- sibling PRs, filled once they are all open -->
