@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "exo",
-  "description": "A Claude Code setup for planning, coding, review and the utilities around them.",
+  "description": "A ticket flow from GitHub issue to merged PRs (t), and the working habits of the setup it grew in (core, p).",
   "owner": {
     "name": "Ahnaf Tanjid",
     "url": "https://github.com/Ahnaf19"

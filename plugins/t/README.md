@@ -32,7 +32,7 @@ build: user + Claude, in a fresh session ◄────────────
 any time   /t:status (no id: the board) · /t:revise when the direction changes · /t:comment
 on the issue   Analysis → Plan → Update per revise → Closeout   (posted after the user's yes)
 ```
-**[docs/flow.html](docs/flow.html)** is the interactive version: open it in a browser, pick a lane, step through it, click any stage for what it reads, writes and gates on.
+The [interactive map](https://ahnaf19.github.io/exocortex-ai/plugins/t/docs/flow.html) ([source](docs/flow.html)) lets a reader pick a lane, step through it, and click any stage for what it reads, writes and gates on.
 
 ![The flow map: lanes from issue to close](docs/flow.png)
 
