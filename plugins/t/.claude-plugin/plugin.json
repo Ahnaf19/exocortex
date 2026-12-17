@@ -1,9 +1,11 @@
 {
   "name": "t",
   "displayName": "t: the ticket flow",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "GitHub issue → triage → reviewed plan → build → validate → PR → close. Files carry the state between sessions; every GitHub write waits for the user's yes.",
   "author": { "name": "Ahnaf Tanjid" },
+  "homepage": "https://github.com/Ahnaf19/exocortex-ai/tree/main/plugins/t",
+  "repository": "https://github.com/Ahnaf19/exocortex-ai",
   "license": "MIT",
   "keywords": ["github", "issues", "pull-requests", "planning", "workflow", "tickets"],
   "engines": { "claude-code": ">=2.1.337" },
