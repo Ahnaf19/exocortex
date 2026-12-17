@@ -1,12 +1,12 @@
 {
   "name": "core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Working habits for any repo: the setup guide, saving prompts, commits.",
   "author": {
     "name": "Ahnaf Tanjid"
   },
-  "homepage": "https://github.com/Ahnaf19/exocortex-ai/tree/main/plugins/core",
-  "repository": "https://github.com/Ahnaf19/exocortex-ai",
+  "homepage": "https://github.com/Ahnaf19/exocortex/tree/main/plugins/core",
+  "repository": "https://github.com/Ahnaf19/exocortex",
   "license": "MIT",
   "keywords": [
     "commit",
