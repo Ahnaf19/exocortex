@@ -47,7 +47,8 @@ A new plugin is only for a group that needs its own switch, meaning it should be
 - `lab/` and `bench/` are for experiments to compare first. Anything settled goes straight into `plugins/`, or gets installed directly.
 - A hook lives inside the plugin it serves.
 - `~/.claude/settings.json` is not in the repo, because Claude Code rewrites it.
-- Every plugin carries `version` in plugin.json. A release bumps it, commits, then runs `claude plugin tag plugins/<name> -m "<notes>"`. The tag's message holds the release notes, so no plugin ships a CHANGELOG. Machines that added exo from GitHub get a plugin's changes only when its version goes up.
+- Every plugin carries `version` in plugin.json. A release bumps it, commits, then runs `claude plugin tag plugins/<name> -m "<notes>"`. The tag's message holds the release notes, so no plugin ships a CHANGELOG. After the push, `gh release create <tag>` with the same notes makes it a GitHub release, where readers find them. Machines that added exo from GitHub get a plugin's changes only when its version goes up.
+- GitHub Pages serves the repo's files as they are (`.nojekyll` at the root), so `plugins/t/docs/flow.html` has a public page that follows `main`.
 - One MIT `LICENSE` at the repo root covers the repo, and each plugin.json says `"license": "MIT"`. Prompt text keeps its source's terms (`prompts/README.md`).
 - No "claude" in plugin names.
 - No hard-coded paths to this repo anywhere.
