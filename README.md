@@ -44,6 +44,7 @@ issue ─► /t:init ─► /t:plan  ─► build ─► /t:validate ─► /t:p
 |---|---|
 | `commit` | groups the working changes into commits, commits after an OK; any repo |
 | `exo-guide` | routes a change to this setup to the doc that governs it |
+| `humanizer` | makes prose read like a person wrote it, with a script that checks for AI-writing patterns |
 | `save-prompt` | files a prompt into `prompts/`, or promotes it to a `/p` command |
 
 - `exo-guide` and `save-prompt` work on a clone of this repo, so they fit a fork.
